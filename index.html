@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <script src="common/mobile-fit.js?v=5"></script>
+  <meta name="description" content="Goldie - 学生 · 个人介绍与作品集" />
+  <title>Goldie · 个人网站</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Kalam:wght@400;500;700&family=Caveat:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css?v=291" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/english-handwriting.woff2?v=20" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/chinese-handwriting.woff2?v=20" />
+  <script src="i18n.js?v=20260916"></script>
+</head>
+<body class="has-cursor">
+  <!-- 光晕点缀背景：多个光斑缓慢移动碰撞（点击穿透） -->
+  <div class="glow-bg" id="glowBg" aria-hidden="true">
+    <div class="glow-blob glow-blob--1"></div>
+    <div class="glow-blob glow-blob--2"></div>
+    <div class="glow-blob glow-blob--3"></div>
+    <div class="glow-blob glow-blob--4"></div>
+    <div class="glow-blob glow-blob--5"></div>
+    <div class="glow-blob glow-blob--6"></div>
+  </div>
+
+  <!-- Three.js 贴纸卷曲 canvas（桌面端使用，透明，点击穿透） -->
+  <canvas id="sticker-peel-canvas"></canvas>
+
+  <!-- 背景音乐（由左下角 Music 开关控制） -->
+  <audio class="background-music" src="audio/background.mp3" loop preload="auto"></audio>
+
+  <!-- 自定义光标容器：圆点 + SVG 轨迹（仅桌面端，触摸设备自动隐藏） -->
+  <div class="cursor" id="cursor">
+    <svg class="cursor__trail" aria-hidden="true">
+      <path class="cursor__polyline" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    </svg>
+    <span class="cursor__circle"></span>
+  </div>
+
+  <!-- 左下角音乐开关指示 -->
+  <button class="music-indicator" id="musicToggle" aria-label="音乐开关">
+    <span class="music-label">Music:</span>
+    <span class="music-status">
+      <span class="music-icon">▶</span>
+      <span class="music-text">ON</span>
+    </span>
+  </button>
+
+  <!-- 顶部导航 -->
+  <header class="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__logo" data-mouse-reveal="Goldie.Huang" data-circle-size="10">Goldie.Huang</a>
+      <div class="nav__right">
+        <button class="lang-toggle" id="langToggle" aria-label="切换语言">
+          <span class="lang-item" data-lang="zh">中</span>
+          <span class="lang-sep">/</span>
+          <span class="lang-item" data-lang="en">EN</span>
+        </button>
+        <span class="nav__menu-text">MENU</span>
+        <button class="nav__toggle" aria-label="菜单">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全屏菜单 -->
+  <div class="menu" id="menu">
+    <nav>
+      <ul class="menu__links">
+        <li><a href="index.html" data-i18n="navHome">首页</a></li>
+        <li><a href="about.html" data-i18n="navAbout">关于我</a></li>
+        <li><a href="insight.html" data-i18n="navInsight">洞察</a></li>
+        <li><a href="communication.html" data-i18n="navExpression">表达</a></li>
+        <li><a href="creativity.html" data-i18n="navCreativity">创造</a></li>
+        <li><a href="contact.html" data-i18n="navContact">联系</a></li>
+      </ul>
+    </nav>
+    <div class="menu__footer">© 2026 Goldie.Huang</div>
+  </div>
+
+  <main>
+    <!-- Hero 主视觉：巨型 GOLDIE + 环绕贴纸 -->
+    <section id="home" class="hero">
+      <div class="hero-canvas">
+        <!-- 主标题（LQVE 鼠标颜色交互） -->
+        <h1 class="hero__title" aria-label="GOLDIE" data-mouse-reveal="GOLDIE" data-circle-size="10">GOLDIE</h1>
+
+        <!-- 五张黑白漫画插画，环绕 GOLDIE 文字（右下角揭起效果） -->
+        <div class="sticker sticker--1" data-target="about.html">
+          <img src="images/sticker-1.png?v=6" alt="插画 1" />
+          <span class="sticker-label" data-i18n="stickerLabel1">关于我</span>
+        </div>
+        <div class="sticker sticker--2" data-target="insight.html">
+          <img src="images/sticker-2.png?v=6" alt="插画 2" />
+          <span class="sticker-label" data-i18n="stickerLabel2">洞察</span>
+        </div>
+        <div class="sticker sticker--3" data-target="communication.html">
+          <img src="images/sticker-3.png?v=6" alt="插画 3" />
+          <span class="sticker-label" data-i18n="stickerLabel3">表达</span>
+        </div>
+        <div class="sticker sticker--4" data-target="creativity.html">
+          <img src="images/sticker-4.png?v=6" alt="插画 4" />
+          <span class="sticker-label" data-i18n="stickerLabel4">创造</span>
+        </div>
+        <div class="sticker sticker--5" data-target="contact.html">
+          <img src="images/sticker-5.png?v=6" alt="插画 5" />
+          <span class="sticker-label" data-i18n="stickerLabel5">联系我</span>
+        </div>
+
+        <!-- 涂鸦装饰：doodle-2 靠近贴纸5（右下角区域） -->
+        <img class="doodle doodle--2" src="images/doodles/doodle-2.png" alt="涂鸦 2" />
+        <!-- 涂鸦装饰：doodle-1 -->
+        <img class="doodle doodle--1" src="images/doodles/doodle-1.png" alt="涂鸦 1" />
+        <!-- 涂鸦装饰：doodle-3 -->
+        <img class="doodle doodle--3" src="images/doodles/doodle-3.png" alt="涂鸦 3" />
+        <!-- 涂鸦装饰：doodle-4 -->
+        <img class="doodle doodle--4" src="images/doodles/doodle-4.png" alt="涂鸦 4" />
+        <!-- 涂鸦装饰：doodle-5 -->
+        <img class="doodle doodle--5" src="images/doodles/doodle-5.png" alt="涂鸦 5" />
+        <!-- 涂鸦装饰：doodle-6 -->
+        <img class="doodle doodle--6" src="images/doodles/doodle-6.png" alt="涂鸦 6" />
+
+        <!-- 手写文字：随 hero 一起滚动消失 -->
+        <div class="handwriting-wrap" id="handwritingWrap">
+          <p class="hero-handwriting" id="heroHandwriting" data-i18n="handwritingIntro">
+            你好<br />我是黄锦暄！
+          </p>
+        </div>
+
+        <!-- 滚动提示：首页底部中央，随 hero 滚动消失 -->
+        <div class="scroll-hint">
+          <span class="scroll-hint__text" data-i18n="scrollExplore">SCROLL TO EXPLORE</span>
+          <img class="scroll-hint__arrow" src="images/doodles/scroll-arrow.png" alt="向下箭头" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 引言区：往下滚动后出现 -->
+    <section class="quote-section">
+      <div class="quote-section__inner">
+        <p class="quote-section__line">
+          <span data-i18n="quoteMain1">以自己喜欢的方式生活</span><br />
+          <span data-i18n="quoteMain2">并获取内心平静，</span><br />
+          <span data-i18n="quoteMain3">我认为是一件</span><em data-i18n="quoteMain4">非凡</em><span data-i18n="quoteMain5">的事情</span>
+        </p>
+        <p class="quote-section__sub" data-i18n="quoteSub">欢迎来到我的世界</p>
+      </div>
+    </section>
+
+    <!-- 关于这个家伙：引言区下方，左侧插画 + 右侧个人简介卡片 -->
+    <section class="intro-card">
+      <!-- 顶部：章节小标题 + slogan + 装饰小线 -->
+      <div class="intro-card__head">
+        <h2 class="intro-card__eyebrow">
+          <!-- 中英文二选一显示：中文显示"关于这个家伙"，英文显示 ABOUT THIS GUY -->
+          <span class="intro-card__eyebrow-cn" data-i18n="introEyebrow">关于这个家伙</span>
+          <span class="intro-card__eyebrow-en lang-en" data-i18n="introEyebrowEn">ABOUT THIS GUY</span>
+        </h2>
+        <span class="intro-card__tagline" data-i18n="introTagline">立志做一个有趣且自由的创作者</span>
+        <!-- 装饰：手绘波浪分隔线 + 星星涂鸦 -->
+        <svg class="intro-card__rule" width="96" height="18" viewBox="0 0 96 18" aria-hidden="true" focusable="false">
+          <path d="M4 9
+                   Q 9 5, 14 9
+                   T 24 9
+                   T 34 9
+                   T 44 9
+                   T 54 9
+                   T 64 9
+                   T 74 9
+                   T 84 9"
+                fill="none" stroke="#0b0b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- 末端手绘感小圆点（不规则的封口圆） -->
+          <circle cx="90" cy="9" r="2.2" fill="#0b0b0d" />
+          <circle cx="2" cy="9" r="1.6" fill="#0b0b0d" />
+        </svg>
+        <img class="intro-card__doodle" src="images/doodles/doodle-1.png" alt="" aria-hidden="true" />
+      </div>
+
+      <!-- 左右结构：左侧插画 + 右侧文字 -->
+      <div class="intro-card__row">
+        <!-- 插画：黑白漫画女孩，带白色描边阴影（手账贴纸感） -->
+        <div class="intro-card__figure">
+          <img src="images/sticker-1.png?v=6" alt="黄锦暄插画" class="intro-card__img intro-card__img--art" />
+          <!-- 真人照片：悬停在 ME 角标上时隐现 -->
+          <img src="images/me-photo-cut.png?v=3" alt="黄锦暄" class="intro-card__img intro-card__img--photo" />
+          <!-- 装饰小角标：手写标签 -->
+          <span class="intro-card__pin intro-card__pin--1" data-i18n="introPin1">ME ✦</span>
+        </div>
+
+        <!-- 名字 + 介绍 -->
+        <div class="intro-card__body">
+          <h3 class="intro-card__name">
+            <span class="intro-card__name-cn">黄锦暄</span>
+            <span class="intro-card__name-en">HUANG JINXUAN</span>
+          </h3>
+
+          <p class="intro-card__alias" data-i18n="introAlias">你也可以叫我 <em>Goldie</em></p>
+
+          <p class="intro-card__text">
+            <span data-i18n="introAgePrefix">我今年</span>
+            <span class="intro-card__age" id="introAge">24</span>
+            <span data-i18n="introAgeSuffix">岁。</span>
+            <span data-i18n="introTextRest">作为一个新闻学和文创产业管理专业的学生，我在这里展示我对世界的洞察，以及用文字、声音等等展现内容的能力，我想要用跨文化的视野、好奇心和创造力去讲述我的成长、我的思考，创造一些世界的痕迹。</span>
+          </p>
+
+        <a href="about.html" class="intro-card__more">
+          <span data-i18n="introReadMore">阅读更多</span>
+          <span class="intro-card__more-arrow">→</span>
+        </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 特色内容：洞察现场 / 讲述故事 / 创造作品 -->
+    <section class="feature-section">
+      <div class="section__head feature-section__head">
+        <h2 class="section__title" data-i18n="featureTitle">我在做的事</h2>
+      </div>
+
+      <!-- 洞察现场：错落拼贴（Zine / 田野笔记风格） -->
+      <div class="field-notes">
+        <div class="field-notes__layout">
+          <!-- 左栏：拼贴 + 配文 + 阅读更多 -->
+          <div class="field-notes__main">
+            <div class="collage">
+              <!-- 田野笔记：错落拼贴（五张，已打乱顺序） -->
+              <figure class="collage__item collage__item--1">
+                <img src="images/field-note-3.jpg" alt="UNHCR 联合国难民署" loading="lazy" />
+                <figcaption class="collage__tag" data-i18n="collageTag1">📍摩洛哥难民署</figcaption>
+              </figure>
+              <figure class="collage__item collage__item--2">
+                <img src="images/field-note-5.jpg" alt="田野时刻" loading="lazy" />
+                <figcaption class="collage__tag" data-i18n="collageTag2">📍摩洛哥难民署</figcaption>
+              </figure>
+              <figure class="collage__item collage__item--3">
+                <img src="images/field-note-4.jpg" alt="摩洛哥合影" loading="lazy" />
+                <figcaption class="collage__tag" data-i18n="collageTag3">📍摩洛哥手工坊</figcaption>
+              </figure>
+              <figure class="collage__item collage__item--4">
+                <img src="images/field-note-2.jpg" alt="文创市集 陶瓷" loading="lazy" />
+                <figcaption class="collage__tag" data-i18n="collageTag4">📍景德镇市集</figcaption>
+              </figure>
+              <figure class="collage__item collage__item--5">
+                <img src="images/field-note-1.jpg" alt="采访现场" loading="lazy" />
+                <figcaption class="collage__tag" data-i18n="collageTag5">📍台大森林疗愈课</figcaption>
+              </figure>
+            </div>
+
+            <!-- 配文：在占位图下方 -->
+            <p class="field-notes__desc" data-i18n="feature1Desc">
+              我相信好内容始于真实。深入接触具体的人，是理解人最笨也最诚实的办法。<br />无论是在文创市集中近距离感受手工艺者生态，还是到摩洛哥联合国难民署一线与难民交流，我都喜欢面对面，用眼睛和耳朵收集真实的碎片。
+            </p>
+
+            <a href="insight.html" class="field-notes__more">
+              <span data-i18n="readMore">阅读更多</span>
+              <span class="field-notes__more-arrow">→</span>
+            </a>
+          </div>
+
+          <!-- 右栏：标题 + 副标题（在插画正上方）+ 黑白插画 -->
+          <div class="field-notes__side">
+            <div class="field-notes__head">
+              <h3 class="field-notes__title" data-i18n="feature1Title">洞察现场</h3>
+              <p class="field-notes__sub" data-i18n="feature1Sub">去实地、做观察、理解人</p>
+            </div>
+            <img class="field-notes__decor" src="images/sticker-2.png?v=6" alt="洞察插画" loading="lazy" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 讲述故事：模仿洞察现场结构，贴纸居中 -->
+      <div class="story-block">
+        <div class="story-block__layout">
+          <div class="story-block__main">
+            <h3 class="story-block__title" data-i18n="feature2Title">讲述故事</h3>
+            <p class="story-block__sub" data-i18n="feature2Sub">用文字、声音、画面讲故事</p>
+            <p class="story-block__desc" data-i18n="feature2Desc">
+              <span class="story-block__desc-line">文字是凝固的时间，声音是流动的时间，画面是定格的时间。</span><br />我没什么野心，只想留住一点是一点，<br />让每一个真实瞬间被听见、被看见。
+            </p>
+            <a href="communication.html" class="story-block__more">
+              <span data-i18n="readMore">阅读更多</span>
+              <span class="story-block__more-arrow">→</span>
+            </a>
+          </div>
+          <!-- 贴纸：页面中间，周围是彩色媒体泡泡（精选文章 + 播客，点击跳转原文） -->
+          <div class="story-block__figure">
+            <img class="story-block__decor" src="images/sticker-3.png?v=6" alt="讲述故事插画" loading="lazy" />
+            <a class="story-orb story-orb--1 story-orb--article" href="https://zjrb.zjol.com.cn/html/2022-08/16/content_3578704.htm?div=-1" target="_blank" rel="noopener" data-i18n-tip="expMedia2Tip" title="浙江日报——浙江省党委机关报" data-preview-key="expPrev1" style="--orb:#d97b3a">
+              <span class="story-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="story-orb__media" data-i18n="expMedia2">浙江日报</span>
+              <span class="story-orb__role" data-i18n="expRole2">学生记者</span>
+            </a>
+            <a class="story-orb story-orb--2 story-orb--article" href="https://baijiahao.baidu.com/s?id=1737487464870036618&wfr=spider&for=pc&searchword=%E9%BB%84%E9%94%A6%E6%9A%84" target="_blank" rel="noopener" data-i18n-tip="expMedia3Tip" title="钱江晚报——浙江知名都市晚报" data-preview-key="expPrev2" style="--orb:#4a7bd4">
+              <span class="story-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="story-orb__media" data-i18n="expMedia3">钱江晚报</span>
+              <span class="story-orb__role" data-i18n="expRole3">通讯员</span>
+            </a>
+            <a class="story-orb story-orb--3 story-orb--article" href="https://m.thepaper.cn/newsDetail_forward_19682689" target="_blank" rel="noopener" data-i18n-tip="expMedia4Tip" title="澎湃新闻——中国领先的数字新闻平台" data-preview-key="expPrev3" style="--orb:#3fa873">
+              <span class="story-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="story-orb__media" data-i18n="expMedia4">澎湃新闻</span>
+              <span class="story-orb__role" data-i18n="expRole6">实习生</span>
+            </a>
+            <a class="story-orb story-orb--4 story-orb--pod" href="https://www.xiaoyuzhoufm.com/episode/65a610993b60e1feafed5525" target="_blank" rel="noopener" data-i18n-tip="expMedia5Tip" title="《实习生活》——讲述实习故事的播客" data-preview-key="expPrev4" style="--orb:#7a5cc4">
+              <span class="story-orb__type" data-i18n="expTypePod">播客</span>
+              <span class="story-orb__media" data-i18n="expMedia5">实习生活</span>
+              <span class="story-orb__role" data-i18n="expPod2">主播</span>
+            </a>
+            <a class="story-orb story-orb--5 story-orb--poster" href="javascript:void(0)" data-img="images/poster-table-ronde.png" data-i18n-tip="expPoster1Tip" title="Table Ronde 海报" data-preview-key="expPrev5" style="--orb:#2f9d9a">
+              <span class="story-orb__type" data-i18n="expTypePoster">海报</span>
+              <span class="story-orb__media" data-i18n="expPoster1">Table Ronde</span>
+              <span class="story-orb__role" data-i18n="expRolePoster">视觉设计</span>
+            </a>
+            <a class="story-orb story-orb--6 story-orb--poster" href="javascript:void(0)" data-img="images/poster-world-refugee.png" data-i18n-tip="expPoster2Tip" title="World Refugee Day 海报" data-preview-key="expPrev6" style="--orb:#e0773a">
+              <span class="story-orb__type" data-i18n="expTypePoster">海报</span>
+              <span class="story-orb__media" data-i18n="expPoster2">World Refugee Day</span>
+              <span class="story-orb__role" data-i18n="expRolePoster">视觉设计</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 动手创造：文字 + 卡片瀑布流 -->
+      <div class="make-block">
+        <div class="make-block__layout">
+          <!-- 左栏：贴纸 + 文字 -->
+          <div class="make-block__left">
+            <img class="make-block__decor" src="images/sticker-4.png?v=6" alt="动手创造插画" loading="lazy" />
+            <div class="make-block__main">
+              <h3 class="make-block__title" data-i18n="feature3Title">动手创造</h3>
+              <p class="make-block__sub" data-i18n="feature3Sub">设计、制作、动手实现</p>
+              <p class="make-block__desc" data-i18n="feature3Desc">
+                我喜欢想法，但更在意让它发生。<br /><span class="make-block__desc-line">媒介只是工具——我愿意不断学习，也愿意真正动手，享受创造的过程。</span><br />因为比一个好点子更重要的，是把它变成真实存在的东西。
+              </p>
+              <a href="creativity.html" class="make-block__more">
+                <span data-i18n="readMore">阅读更多</span>
+                <span class="make-block__more-arrow">→</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 右栏：卡片瀑布流（作品占位，等待你的作品与配文） -->
+          <div class="make-block__masonry">
+            <figure class="make-card make-card--1">
+              <img src="images/make-odyssey-worldfinal.jpg" alt="世界头脑奥林匹克世界决赛·大学组结构赛道冠军团队" loading="lazy" />
+              <figcaption class="make-card__cap" data-i18n="makeCap1">世界头脑奥林匹克世界决赛·大学组结构赛道冠军团队</figcaption>
+            </figure>
+            <a class="make-card make-card--2" data-source="小红书"
+               href="https://www.xiaohongshu.com/explore/6645cea1000000001e03b588?xsec_token=AB7YQihVZ1JZm3ejmF6I5V8Epck_QMLVIRsXvhu3PGjBs=&xsec_source=pc_user"
+               target="_blank" rel="noopener" data-i18n-tip="viewOnXiaohongshu" title="在小红书查看">
+              <img src="images/make-zju-miaoyin.jpg" alt="国风苗银学士帽DIY" loading="lazy" />
+              <figcaption class="make-card__cap" data-i18n="makeCap2">国风苗银学士帽DIY</figcaption>
+            </a>
+            <figure class="make-card make-card--3 make-card--video"
+                    data-video="images/2016_1787163483.mp4"
+                    data-video-title="vibe coding 网页设计作品-走马"
+                    role="button" tabindex="0" aria-label="播放视频">
+              <img src="images/make-vibe-zouma-cover.png" alt="vibe coding 网页设计作品-走马" loading="lazy" />
+              <span class="make-card__play" aria-hidden="true"></span>
+              <figcaption class="make-card__cap" data-i18n="makeCap3">vibe coding 网页设计作品-走马</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <!-- 创作动词跑马灯：单轨道，内容重复多份，Make 后接 Go 环形循环 -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <div class="marquee__group">
+            <span class="marquee__item" data-i18n="marquee1">出发</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee2">看见</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee3">思索</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee4">讲述</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee5">创造</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee1">出发</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee2">看见</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee3">思索</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee4">讲述</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee5">创造</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee1">出发</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee2">看见</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee3">思索</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee4">讲述</span><span class="marquee__sep">✦</span>
+            <span class="marquee__item" data-i18n="marquee5">创造</span><span class="marquee__sep">✦</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 联系方式 -->
+      <div class="feature-contact">
+        <!-- 底图层：黑白插画贴纸 -->
+        <img class="feature-contact__bg" src="images/sticker-5.png?v=6" alt="" loading="lazy" />
+        <!-- 内容：文字 + 黑色按钮，附在贴纸下半部分上方 -->
+        <div class="feature-contact__content">
+          <p class="feature-contact__lead" data-i18n="featureContactLead">有想法或想聊聊？随时联系我。</p>
+          <a href="contact.html" class="feature-contact__cta">
+            <span data-i18n="featureContactBtn">联系我</span>
+            <span class="feature-contact__arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <span class="footer__brand">GOLDIE.</span>
+      <nav class="footer__links">
+        <a href="index.html" data-i18n="navHome">首页</a>
+        <a href="about.html" data-i18n="navAbout">关于我</a>
+        <a href="insight.html" data-i18n="navInsight">洞察</a>
+        <a href="communication.html" data-i18n="navExpression">表达</a>
+        <a href="creativity.html" data-i18n="navCreativity">创造</a>
+        <a href="contact.html" data-i18n="navContact">联系</a>
+      </nav>
+      <span class="footer__copy">© 2026 Goldie</span>
+    </div>
+  </footer>
+
+  <!-- 视频弹窗（点击作品视频卡片时播放） -->
+  <div class="video-modal" hidden>
+    <div class="video-modal__backdrop"></div>
+    <div class="video-modal__box" role="dialog" aria-modal="true" aria-label="视频播放">
+      <button class="video-modal__close" type="button" aria-label="关闭">×</button>
+      <video class="video-modal__player" controls playsinline preload="metadata"></video>
+    </div>
+  </div>
+
+  <!-- 图片查看弹窗（点击海报放大查看） -->
+  <div class="img-modal" hidden>
+    <div class="img-modal__backdrop"></div>
+    <div class="img-modal__box" role="dialog" aria-modal="true">
+      <button class="img-modal__close" type="button" aria-label="关闭">×</button>
+      <img class="img-modal__img" src="" alt="作品海报" />
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="sticker-peel.js?v=64"></script>
+  <script src="script.js?v=41"></script>
+  <script src="video-player.js?v=4"></script>
+  <script src="image-modal.js?v=1"></script>
+  <script src="orb-preview.js?v=4"></script>
+  <script src="music.js?v=6"></script>
+  <script src="footer-reveal.js?v=1"></script>
+  <script src="marquee.js?v=5"></script>
+  <script src="cursor.js?v=4"></script>
+  <script src="mouse-reveal-text.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+.DS_Store?*
+._*
+
+# 本地开发日志
+server.log
+
+# Python 本地服务器
+__pycache__/
+*.py[cod]
+.venv/
+
+# AI 开发配置
+.cursor/
+
+# 调试截图与未引用素材
+.playwright-cli-*.png
+insight.png
+creativity.png
+
+# 大视频原文件（本地备份，压缩版已入库）
+images/2016_1787163483_raw.mp4
+images/2016_1787163483_720p.mp4
+
+# 其他
+node_modules/

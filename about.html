@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <script src="common/mobile-fit.js?v=5"></script>
+  <meta name="description" content="Goldie - About / 关于我" />
+  <title>Goldie · About / 关于我</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Kalam:wght@400;500;700&family=Caveat:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- 预加载手写字体：避免字体加载完后的“先旧后新”跳变卡顿 -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/english-handwriting.woff2?v=20" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/chinese-handwriting.woff2?v=20" />
+  <link rel="stylesheet" href="style.css?v=291" />
+
+  <style>
+    /* ============================================================
+       About 叙事动画页 · 独立样式（不污染全局 style.css）
+       黑白为底，强调色 #ffde59 仅用于关键交互
+       ============================================================ */
+    :root {
+      --ab-bg: #ffffff;
+      --ab-ink: #0b0b0d;
+      --ab-dim: #6a6a70;
+      --ab-line: rgba(11, 11, 13, 0.14);
+      --ab-yellow: #ffde59;
+      --ab-orange: #ff5a1f;
+    }
+
+    .about-stage {
+      position: relative;
+      background: transparent; /* 透明，让彩色光晕透出（之前 var(--ab-bg) 白色遮挡） */
+      color: var(--ab-ink);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+    }
+
+    /* 巨型外框：S01 白底、S02/S03 轻微网格背景 */
+    .about-stage .ab-sec {
+      position: relative;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    /* ENTER 前隐藏 scanner / occupation / who 板块，点击 ENTER 后由 JS 显示 */
+    .ab-enter-hidden { display: none; }
+
+    /* ============================================================
+       SECTION 01 · ENTRY —— 终端打字 + 按钮 + 进度条
+       ============================================================ */
+    .ab-entry {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.72); /* 半透明，让彩色光晕透出 */
+      position: relative;
+    }
+    /* 左侧档案编号装饰：GOLDIE.EXE │ 001（monospace、纤细、克制） */
+    .ab-entry__file {
+      position: absolute;
+      left: 26px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      animation: ab-file-in 0.8s ease forwards;
+      animation-delay: 0.4s;
+    }
+    @keyframes ab-file-in { to { opacity: 1; } }
+    .ab-entry__file-name {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px; /* 明显小于正文 */
+      letter-spacing: 0.32em;
+      writing-mode: vertical-rl; /* 竖排 */
+      color: var(--ab-ink);
+    }
+    .ab-entry__file-line {
+      width: 1px;
+      height: 64px;
+      background: var(--ab-ink);
+      opacity: 0.55;
+    }
+    .ab-entry__file-no {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--ab-ink);
+      opacity: 0.75;
+    }
+    .ab-entry__terminal {
+      width: min(680px, 92vw);
+      font-family: "JetBrains Mono", "PingFang SC", monospace;
+      font-size: clamp(18px, 3vw, 26px);
+      line-height: 1.7;
+      min-height: 3.4em;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: center; /* 打字文本居中 */
+    }
+    .ab-entry__cursor {
+      display: inline-block;
+      width: 0.6em;
+      height: 1.1em;
+      background: var(--ab-ink);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: ab-blink 0.9s steps(1) infinite;
+    }
+    @keyframes ab-blink { 50% { opacity: 0; } }
+
+    .ab-entry__actions {
+      margin-top: 44px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .ab-entry__btn {
+      position: relative;
+      font-family: "JetBrains Mono", "PingFang SC", monospace;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      padding: 14px 28px;
+      border: 2px solid var(--ab-ink);
+      border-radius: 14px; /* 圆边长方形 */
+      background: transparent;
+      color: var(--ab-ink);
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s, transform 0.15s;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .ab-entry__btn.is-in {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.4s ease 0.1s, transform 0.4s ease 0.1s, background 0.25s, color 0.25s;
+    }
+    .ab-entry__btn:hover,
+    .ab-entry__btn:focus {
+      background: var(--ab-yellow);
+      border-color: transparent; /* 边框交给橙红蛇接管，避免黄圈残留 */
+      transform: translateY(-2px);
+    }
+    /* 橙红蛇形边框：用 SVG 圆角矩形描边，从左上角沿圆边顺时针生长成闭环，
+       完全贴合圆角边缘。viewBox 与按钮尺寸 1:1（无拉伸、无 non-scaling-stroke），
+       dash 由 JS 用真实路径长度驱动，任何浏览器均可靠 */
+    .ab-entry__btn .ab-btn__snake,
+    .ab-entry__enter .ab-btn__snake {
+      position: absolute;
+      inset: -2px; /* 扩到按钮最外缘（覆盖边框区域），蛇形贴合按钮边缘 */
+      width: calc(100% + 4px);
+      height: calc(100% + 4px);
+      pointer-events: none;
+      overflow: visible;
+      opacity: 0;
+      transition: opacity 0.12s ease; /* 由 JS 控制显示/隐藏，移开立即隐藏 */
+    }
+    .ab-entry__btn .ab-btn__snake rect,
+    .ab-entry__enter .ab-btn__snake rect {
+      fill: none;
+      stroke: var(--ab-orange);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    /* 点击后的「已激活」状态：保持黄色填充，橙红轮廓不显示 */
+    .ab-entry__btn.is-active,
+    .ab-entry__enter.is-active {
+      background: var(--ab-yellow);
+      color: var(--ab-ink);
+      border-color: transparent;
+    }
+
+    .ab-entry__loader {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(680px, 92vw);
+      height: 240px; /* 固定高度，进度条位置不受 hint/ENTER 出现影响 */
+      display: none;
+      text-align: center;
+    }
+    .ab-entry__loader.is-in { display: block; }
+    /* LOADING + 进度条：loader 固定高度 + 顶部对齐，位置恒定 */
+    .ab-entry__loadbar {
+      text-align: center;
+    }
+    /* 手绘虚线箭头：从提示框左下绕到 ENTER（编辑性装饰，非标准 UI） */
+    .ab-entry__arrow {
+      position: absolute;
+      left: 12%;
+      bottom: 14px;
+      width: 70px;
+      height: 90px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .ab-entry__arrow.is-in { opacity: 1; }
+    .ab-entry__arrow path {
+      fill: none;
+      stroke: var(--ab-ink);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ab-entry__arrow path:first-child {
+      stroke-dasharray: 0.5 6.5; /* 细手绘虚线 */
+    }
+    .ab-entry__bar {
+      width: 100%;
+      height: 6px;
+      background: var(--ab-yellow); /* 未加载部分是黄色线 */
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ab-entry__bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ab-ink);
+      transition: width 0.35s ease;
+    }
+    .ab-entry__bar-label {
+      margin-bottom: 14px; /* LOADING 位于进度条上方 */
+      font-family: "JetBrains Mono", "PingFang SC", monospace;
+      font-size: clamp(18px, 3vw, 26px); /* 与终端文字一致 */
+      color: var(--ab-ink); /* 与终端文字一致（黑色） */
+      letter-spacing: 0.06em;
+    }
+    .ab-entry__hint {
+      /* 用 visibility 控制显隐（始终占位），避免出现时改变进度条位置 */
+      visibility: hidden;
+      display: block;
+      width: fit-content;
+      margin: 36px auto 0; /* 往下移，与进度条拉开距离 */
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px; /* 与按钮字体大小一致 */
+      color: var(--ab-yellow);
+      background: var(--ab-ink);
+      padding: 14px 28px; /* 与按钮内边距一致，使方框高度与按钮相同 */
+      border-radius: 14px; /* 与按钮圆角一致 */
+      letter-spacing: 0.03em;
+      line-height: 1.6;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .ab-entry__hint.is-in {
+      visibility: visible; /* 打字机内容出现，但位置已固定不跳动 */
+    }
+    /* ENTER 与 YES 逻辑一致：透明底黑字，hover 黄底 + 橙红蛇，点击 is-active 保持黄底 */
+    .ab-entry__enter {
+      margin-top: 26px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      border: 2px solid var(--ab-ink);
+      border-radius: 14px; /* 圆边长方形 */
+      background: transparent; /* 与 YES 一致：初始透明底 */
+      color: var(--ab-ink);
+      padding: 14px 34px;
+      cursor: pointer;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: background 0.25s, color 0.25s, transform 0.15s;
+    }
+    .ab-entry__enter.is-in {
+      display: inline-block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .ab-entry__enter:hover {
+      background: var(--ab-yellow);
+      color: var(--ab-ink);
+      border-color: transparent; /* 边框交给橙红蛇接管 */
+      transform: translateY(-2px);
+    }
+
+    /* ============================================================
+       SECTION 02 · GOLDIE SCANNER —— 黑白插画 + 扫描线
+       ============================================================ */
+    .ab-scanner {
+      min-height: 100vh;
+      padding: 110px 0 120px;
+      display: flex;
+      align-items: center;
+      gap: 64px;
+      flex-wrap: wrap;
+    }
+    .ab-scanner__visual {
+      position: relative;
+      flex: 1 1 380px;
+      min-width: 300px;
+      display: flex;
+      justify-content: center;
+    }
+    .ab-scanner__frame {
+      position: relative;
+      width: min(420px, 88vw); /* 适当放大 */
+      border: 1.5px solid var(--ab-ink);
+      background: #fff;
+      overflow: hidden;
+    }
+    .ab-scanner__frame::after {
+      /* 四角刻度 */
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed var(--ab-line);
+      pointer-events: none;
+    }
+    .ab-scanner__photo {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3; /* 长宽比 4:3 */
+      object-fit: cover;   /* 裁剪填充，保持居中 */
+      object-position: center;
+      /* 保持彩色 */
+      opacity: 0;
+      transform: scale(1.06);
+      transition: opacity 0.9s ease, transform 1.2s ease;
+    }
+    .ab-scanner.is-revealed .ab-scanner__photo {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .ab-scanner__scan {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--ab-orange), var(--ab-yellow)); /* 橙红 + 黄叠色 */
+      box-shadow:
+        0 0 10px 1px rgba(255, 90, 31, 0.55),
+        0 0 14px 2px rgba(255, 222, 89, 0.5);
+      opacity: 0;
+    }
+    .ab-scanner.is-revealed .ab-scanner__scan {
+      opacity: 1;
+      animation: ab-scan 3.4s linear infinite;
+    }
+    @keyframes ab-scan {
+      0% { top: 6%; }
+      50% { top: 94%; }
+      100% { top: 6%; }
+    }
+    /* 十字准星（稍微小一点，橙红 + 黄叠色） */
+    .ab-scanner__cross {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      top: 34%;
+      left: 62%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ab-scanner__cross::before,
+    .ab-scanner__cross::after {
+      content: "";
+      position: absolute;
+      background: var(--ab-orange); /* 橙红主体 */
+      box-shadow: 0 0 6px 1px rgba(255, 222, 89, 0.6); /* 黄色光晕叠色 */
+    }
+    .ab-scanner__cross::before { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
+    .ab-scanner__cross::after  { top: 50%; left: 0; height: 2px; width: 100%; transform: translateY(-50%); }
+    .ab-scanner.is-revealed .ab-scanner__cross {
+      opacity: 1;
+      animation: ab-cross 4s ease-in-out infinite;
+    }
+    @keyframes ab-cross {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(6px, -6px); }
+      50% { transform: translate(-4px, 4px); }
+      75% { transform: translate(4px, 6px); }
+    }
+    .ab-scanner__coords {
+      position: absolute;
+      left: -26px;
+      bottom: 22px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ab-ink);
+      letter-spacing: 0.05em;
+      writing-mode: vertical-rl;
+      opacity: 0;
+    }
+    .ab-scanner.is-revealed .ab-scanner__coords { opacity: 1; transition: opacity 0.8s ease 0.6s; }
+
+    .ab-scanner__side {
+      flex: 1 1 460px;
+      min-width: 300px;
+    }
+    .ab-scanner__tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px; /* 稍微变大一点 */
+      letter-spacing: 0.3em;
+      color: var(--ab-dim);
+      text-transform: uppercase;
+      margin-bottom: 26px;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .ab-scanner.is-revealed .ab-scanner__tag {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.6s ease 0.1s, transform 0.6s ease 0.1s;
+    }
+    .ab-scanner__stats {
+      display: grid;
+      gap: 0;
+      border-top: 1.5px solid var(--ab-ink);
+    }
+    .ab-stat {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--ab-line);
+      align-items: baseline;
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .ab-scanner.is-revealed .ab-stat {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .ab-scanner.is-revealed .ab-stat:nth-child(1) { transition-delay: 0.15s; }
+    .ab-scanner.is-revealed .ab-stat:nth-child(2) { transition-delay: 0.25s; }
+    .ab-scanner.is-revealed .ab-stat:nth-child(3) { transition-delay: 0.35s; }
+    .ab-scanner.is-revealed .ab-stat:nth-child(4) { transition-delay: 0.45s; }
+    .ab-scanner.is-revealed .ab-stat:nth-child(5) { transition-delay: 0.55s; }
+    .ab-scanner.is-revealed .ab-stat:nth-child(6) { transition-delay: 0.65s; }
+    .ab-scanner.is-revealed .ab-stat:nth-child(7) { transition-delay: 0.75s; }
+    .ab-scanner.is-revealed .ab-stat:nth-child(8) { transition-delay: 0.85s; }
+    .ab-stat__label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: var(--ab-dim);
+    }
+    .ab-stat__value {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+    }
+    .ab-stat__value .ab-err {
+      color: var(--ab-ink);
+      background: var(--ab-yellow);
+      padding: 0 6px;
+      font-weight: 600;
+    }
+    .ab-stat--bar .ab-stat__value { display: flex; align-items: center; gap: 14px; }
+    .ab-stat__meter {
+      flex: 1;
+      max-width: 220px;
+      height: 5px;
+      background: var(--ab-line);
+      position: relative;
+      overflow: hidden;
+    }
+    .ab-stat__meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ab-ink);
+      transition: width 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .ab-scanner.is-revealed .ab-stat__meter-fill { width: var(--meter, 0%); }
+    /* 进度条随所在行逐条移动增长（与各行 reveal 同步） */
+    .ab-scanner.is-revealed .ab-stat:nth-child(4) .ab-stat__meter-fill { transition-delay: 0.45s; }
+    .ab-scanner.is-revealed .ab-stat:nth-child(5) .ab-stat__meter-fill { transition-delay: 0.55s; }
+
+    /* ============================================================
+       SECTION 02A · OCCUPATION ERROR —— 职业打字循环
+       ============================================================ */
+    .ab-occupation {
+      padding: 120px 0;
+      border-top: 1px solid var(--ab-line);
+      text-align: center;
+    }
+    .ab-occupation__label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px; /* 稍微变大一点 */
+      letter-spacing: 0.3em;
+      color: var(--ab-dim);
+      margin-bottom: 40px;
+      text-transform: uppercase;
+    }
+    .ab-occupation__type {
+      font-family: "Space Grotesk", "PingFang SC", sans-serif;
+      font-weight: 800;
+      font-size: clamp(30px, 6vw, 72px); /* 打字文字小一点 */
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      min-height: 1.15em;
+    }
+    .ab-occupation__type .ab-type-hl {
+      background: var(--ab-yellow);
+      padding: 0 0.12em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .ab-occupation__caret {
+      display: inline-block;
+      width: 0.5em;
+      height: 0.95em;
+      background: var(--ab-ink);
+      margin-left: 4px;
+      vertical-align: baseline;
+      animation: ab-blink 0.9s steps(1) infinite;
+    }
+    .ab-occupation__note {
+      margin-top: 26px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      color: var(--ab-dim);
+      letter-spacing: 0.06em;
+    }
+
+    /* ============================================================
+       SECTION 04 · ABOUT —— 正式自我介绍（杂志创意版）
+       ============================================================ */
+       .ab-about {
+       max-width: 860px;
+       margin: 0 auto;
+       padding: 150px 0 170px;
+       border-top: 1px solid var(--ab-line);
+       }
+       .ab-about__head {
+       margin-bottom: 20px; /* 中英文都靠近 01 段的线 */
+       }
+       .ab-about__eyebrow {
+       display: block;
+       font-family: "JetBrains Mono", monospace;
+       font-size: 12px;
+       letter-spacing: 0.34em;
+       color: var(--ab-dim);
+       text-transform: uppercase;
+       margin-bottom: 26px;
+       }
+       .ab-about__title {
+       font-family: "Archivo", "PingFang SC", sans-serif;
+       font-weight: 800;
+       font-size: clamp(34px, 6vw, 60px);
+       line-height: 1.12;
+       letter-spacing: -0.02em;
+       margin-bottom: 14px;
+       }
+       .ab-about__title-cn { position: relative; }
+       /* 标题主文本：中文用中文手写体加粗，英文用首页的英语手写体 */
+       .ab-stage-zh .ab-about__title-cn {
+       font-family: "ChineseHandwriting", "PingFang SC", cursive;
+       font-weight: 700;
+       letter-spacing: 0.02em;
+       }
+       .ab-stage-en .ab-about__title-cn {
+       font-family: "EnglishHandwriting", "Caveat", cursive; /* 与首页英文手写体一致 */
+       font-weight: 500;
+       letter-spacing: 0.02em;
+       }
+       .ab-about__title-en {
+       font-family: "EnglishHandwriting", "Caveat", cursive;
+       font-weight: 500;
+       font-style: normal;
+       font-size: 0.62em;
+       color: var(--ab-orange); /* 橙红手写强调 */
+       margin-left: 0.4em;
+       letter-spacing: 0;
+       }
+       /* 英文模式：alias（Goldie）沿用英文手写体，与主标题统一 */
+       .ab-stage-en .ab-about__title-en {
+       font-family: "EnglishHandwriting", "Caveat", cursive;
+       font-weight: 500;
+       font-size: 0.62em;
+       letter-spacing: 0;
+       color: var(--ab-orange);
+       }
+       .ab-about__lead {
+       font-size: 19px;
+       line-height: 1.7;
+       color: var(--ab-ink);
+       max-width: 46ch;
+       border-left: 2px solid var(--ab-yellow);
+       padding-left: 18px;
+       margin-bottom: 16px;
+       }
+       /* 网格：段落错落 + 经历标签 */
+       .ab-about__grid {
+       display: grid;
+       grid-template-columns: 1fr 1fr;
+       gap: 32px 48px;
+       align-items: start;
+       }
+       /* 中英排版各自微调：中文更紧凑，英文段较长可稍宽 */
+       .ab-stage-zh .ab-about__grid { gap: 28px 40px; }
+       .ab-stage-en .ab-about__grid { gap: 36px 52px; }
+       .ab-about__block {
+       position: relative;
+       padding-top: 26px;
+       border-top: 1.5px solid var(--ab-ink);
+       }
+       /* 顶行：01 段 + 贴纸（底部对齐，贴纸可超出顶部） */
+           .ab-about__toprow {
+             grid-column: 1 / -1;
+             grid-row: 1;
+             position: relative;
+             display: flex;
+             align-items: flex-end;
+           }
+           .ab-about__block--a { flex: 0 0 50%; max-width: 50%; padding-right: 8px; }
+           /* 贴纸：在 01 段右边、02 段垂直中线，附于图层之上，不遮挡文字 */
+           .ab-about__illust {
+             position: absolute;
+             left: 75%; /* 02 段垂直中线（col2 中心） */
+             transform: translateX(-50%);
+             bottom: 0; /* 底对齐 01 段底 */
+             z-index: 2; /* 附在图层之上 */
+           }
+           /* 左列：标签 + 下载按钮（垂直排列，底边与 02 段对齐） */
+           .ab-about__left {
+             grid-column: 1;
+             grid-row: 2;
+             display: flex;
+             flex-direction: column;
+             align-items: flex-start;
+             gap: 24px;
+             align-self: end;
+           }
+           /* 02 段：标签右边、贴纸下方 */
+           .ab-about__block--b { grid-column: 2; grid-row: 2; align-self: end; }
+           /* 下载按钮：标签正下方并列摆放 */
+           .ab-about__dl { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+           .ab-about__block--c { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
+           /* 更有设计感的简历下载按钮 */
+           .ab-dl-btn {
+             position: relative;
+             display: inline-flex;
+             align-items: center;
+             gap: 10px;
+             font-family: "JetBrains Mono", "PingFang SC", monospace;
+             font-size: 12px;
+             letter-spacing: 0.08em;
+             color: var(--ab-ink);
+             border: 1.5px solid var(--ab-ink);
+             border-radius: 999px;
+             padding: 12px 20px;
+             background: rgba(255,255,255,0.55);
+             text-decoration: none;
+             transition: transform 0.2s ease, background 0.25s, color 0.25s, box-shadow 0.25s;
+             cursor: pointer;
+             white-space: nowrap;
+           }
+           .ab-dl-btn::before {
+             content: "↓";
+             display: inline-flex;
+             align-items: center;
+             justify-content: center;
+             width: 20px;
+             height: 20px;
+             border-radius: 50%;
+             background: var(--ab-ink);
+             color: #fff;
+             font-size: 12px;
+             line-height: 1;
+             flex-shrink: 0;
+             transition: background 0.25s, color 0.25s, transform 0.25s;
+           }
+           .ab-dl-btn:hover {
+             background: var(--ab-yellow);
+             border-color: var(--ab-orange);
+             transform: translateY(-2px);
+             box-shadow: 0 6px 18px rgba(255, 90, 31, 0.18);
+           }
+           .ab-dl-btn:hover::before {
+             background: var(--ab-orange);
+             transform: translateY(2px);
+           }
+       .ab-about__mark {
+         position: absolute;
+         top: 0.55em; /* 移到细线下方，避免与顶部横线重合 */
+         left: 0;
+         font-family: "JetBrains Mono", monospace;
+         font-size: 13px;
+         letter-spacing: 0.2em;
+         color: var(--ab-orange);
+         background: transparent; /* 去掉白色底，避免影响光晕 */
+         padding: 0 8px 0 0;
+       }
+       .ab-about__block p {
+       font-size: 16px;
+       line-height: 1.9;
+       color: var(--ab-ink);
+       margin: 0;
+       }
+       /* 经历标签 chips */
+       .ab-about__tags {
+         display: flex;
+         flex-wrap: wrap;
+         gap: 10px;
+         align-content: flex-start;
+         padding-top: 6px;
+         flex: 1;
+         min-width: 0;
+       }
+       .ab-about__illust img {
+               width: 288px; /* 再次放大 20%（原 240px） */
+               max-width: 100%;
+               height: auto;
+               display: block; /* 消除 img 底部 baseline 间隙 */
+               filter: drop-shadow(0 6px 16px rgba(11,11,13,0.08));
+             }
+       .ab-about__tags span {
+       font-family: "JetBrains Mono", monospace;
+       font-size: 12px;
+       letter-spacing: 0.05em;
+       color: var(--ab-ink);
+       border: 1px solid var(--ab-line);
+       border-radius: 999px;
+       padding: 7px 14px;
+       transition: border-color 0.25s, background 0.25s;
+       }
+       .ab-about__tags span:hover {
+       border-color: var(--ab-orange);
+       background: rgba(255, 90, 31, 0.06);
+       }
+       /* 引用块 */
+       .ab-about__quote {
+         margin: 64px 0 0;
+         padding: 34px 0 0 28px;
+         border-left: 3px solid var(--ab-yellow);
+         font-size: clamp(20px, 2.6vw, 26px);
+         line-height: 1.7;
+         font-weight: 500;
+         color: var(--ab-ink);
+         max-width: 34em;
+       }
+       /* 引用块：中文模式用中文手写体，英文模式用英文手写体 */
+       .ab-stage-zh .ab-about__quote {
+         font-family: "ChineseHandwriting", "PingFang SC", cursive;
+         letter-spacing: 0.01em;
+       }
+       .ab-stage-en .ab-about__quote {
+         font-family: "EnglishHandwriting", "Caveat", cursive;
+       }
+       /* 手写签名 + 手绘箭头 */
+       .ab-about__sign {
+       display: flex;
+       align-items: center;
+       gap: 12px;
+       margin-top: 48px;
+       justify-content: flex-end;
+       }
+       .ab-about__sign-text {
+       font-family: "ChineseHandwriting", "EnglishHandwriting", cursive;
+       font-size: 22px;
+       color: var(--ab-ink);
+       }
+       .ab-stage-en .ab-about__sign-text { font-family: "EnglishHandwriting", cursive; }
+       .ab-about__sign-arrow {
+       width: 120px;
+       height: 30px;
+       }
+       .ab-about__sign-arrow path {
+       fill: none;
+       stroke: var(--ab-orange);
+       stroke-width: 2;
+       stroke-linecap: round;
+       stroke-linejoin: round;
+       }
+
+    /* 进入 section 前的过渡滚动 */
+    .about-stage .ab-spacer { height: 1px; }
+  </style>
+  <script src="i18n.js?v=20260916"></script>
+</head>
+<body class="has-cursor">
+  <!-- 彩色光晕背景（与首页一致） -->
+  <div class="glow-bg" aria-hidden="true">
+    <div class="glow-blob glow-blob--1"></div>
+    <div class="glow-blob glow-blob--2"></div>
+    <div class="glow-blob glow-blob--3"></div>
+    <div class="glow-blob glow-blob--4"></div>
+    <div class="glow-blob glow-blob--5"></div>
+    <div class="glow-blob glow-blob--6"></div>
+  </div>
+
+  <!-- 公共导航占位（由 common/layout.js 注入） -->
+  <div data-layout="header"></div>
+
+  <main>
+    <section class="about-stage ab-stage-zh" id="aboutStage">
+
+      <!-- ============ SECTION 01 · ENTRY ============ -->
+      <section class="ab-sec">
+        <div class="ab-entry" id="abEntry">
+          <!-- 左侧档案编号装饰（editorial decoration，非软件侧边栏） -->
+          <div class="ab-entry__file">
+            <span class="ab-entry__file-name">GOLDIE.EXE</span>
+            <span class="ab-entry__file-line"></span>
+            <span class="ab-entry__file-no">001</span>
+          </div>
+          <div class="ab-entry__terminal" id="abTerminal"><span id="abTerminalTxt"></span><span class="ab-entry__cursor"></span></div>
+
+          <div class="ab-entry__actions" id="abActions" hidden>
+            <button class="ab-entry__btn" id="abBtnYes">
+              <span class="ab-btn__label">YES</span>
+              <svg class="ab-btn__snake" aria-hidden="true"><rect></rect></svg>
+            </button>
+            <button class="ab-entry__btn" id="abBtnLook">
+              <span class="ab-btn__label">JUST LOOKING AROUND</span>
+              <svg class="ab-btn__snake" aria-hidden="true"><rect></rect></svg>
+            </button>
+          </div>
+
+          <div class="ab-entry__loader" id="abLoader">
+            <div class="ab-entry__loadbar">
+              <div class="ab-entry__bar-label" id="abLoaderLabel">LOADING GOLDIE...</div>
+              <div class="ab-entry__bar"><div class="ab-entry__bar-fill" id="abBar"></div></div>
+            </div>
+            <div class="ab-entry__hint" id="abHint"></div>
+            <svg class="ab-entry__arrow" viewBox="0 0 70 90" aria-hidden="true">
+              <path d="M 10 4 C 10 40, 62 38, 62 84"></path>
+              <path d="M 54 74 L 62 85 L 68 72"></path>
+            </svg>
+            <button class="ab-entry__btn ab-entry__enter" id="abEnter"><span class="ab-btn__label">ENTER →</span>
+              <svg class="ab-btn__snake" aria-hidden="true"><rect></rect></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 02 · GOLDIE SCANNER ============ -->
+      <section class="ab-sec ab-enter-hidden">
+        <div class="ab-scanner" id="abScanner">
+          <div class="ab-scanner__visual">
+            <div class="ab-scanner__frame" id="abScannerFrame">
+              <img class="ab-scanner__photo" src="images/goldie-profile.jpg" alt="Goldie" />
+              <div class="ab-scanner__scan"></div>
+              <div class="ab-scanner__cross"></div>
+              <div class="ab-scanner__coords" id="abCoords">34.0522° N / 118.2437° W</div>
+            </div>
+          </div>
+          <div class="ab-scanner__side">
+            <div class="ab-scanner__tag" id="abScannerTag">GOLDIE SCANNER</div>
+            <div class="ab-scanner__stats" id="abScannerStats">
+              <!-- 由 JS 注入（双语） -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 02A · OCCUPATION ERROR ============ -->
+      <section class="ab-sec ab-enter-hidden">
+        <div class="ab-occupation" id="abOccupation">
+          <div class="ab-occupation__label" id="abOccLabel">OCCUPATION CHECK</div>
+          <div class="ab-occupation__type" id="abOccType"></div>
+          <div class="ab-occupation__note" id="abOccNote"></div>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 04 · ABOUT（正式自我介绍 · 杂志创意版） ============ -->
+      <section class="ab-sec ab-enter-hidden">
+        <div class="ab-about">
+          <header class="ab-about__head">
+            <span class="ab-about__eyebrow">ABOUT — 自我介绍 / WHO I AM</span>
+            <h2 class="ab-about__title">
+              <span class="ab-about__title-cn" data-i18n="aboutIntroTitle">我是黄锦暄</span>
+              <em class="ab-about__title-en" data-i18n="aboutIntroAlias">(Goldie)</em>
+            </h2>
+            <p class="ab-about__lead" data-i18n="aboutIntroLead">新闻与传播背景的创作者与内容实践者。</p>
+          </header>
+
+          <div class="ab-about__grid">
+            <!-- 顶行：01 段 + 贴纸（贴纸隐藏，不占布局） -->
+            <div class="ab-about__toprow">
+              <div class="ab-about__block ab-about__block--a">
+                <span class="ab-about__mark">01</span>
+                <p data-i18n="aboutIntroP1">本科就读于浙江大学新闻学专业，研究生阶段在上海交通大学学习文化创意产业管理。新闻训练让我习惯走进现场、观察人与社会，而文创领域的学习，则让我开始思考如何把内容、创意与新的媒介真正转化为作品。</p>
+              </div>
+
+              <div class="ab-about__illust" aria-hidden="true">
+                <img src="images/sticker-1.png" alt="sticker" />
+              </div>
+            </div>
+
+            <!-- 左列：标签 + 下载按钮（垂直排列，底边与 02 段对齐） -->
+            <div class="ab-about__left">
+              <aside class="ab-about__tags" data-i18n="aboutTags"><span>媒体实习生</span><span>播客 · 影像</span><span>UNHCR · 摩洛哥</span><span>台北市集</span><span>景德镇田野</span><span>设计 · 交互</span><span>AI 影像</span></aside>
+              <!-- 下载按钮组：标签正下方并列摆放 -->
+              <div class="ab-about__dl">
+                <a class="ab-dl-btn" href="images/resume-zh.png" download data-i18n="aboutDlZh">下载简历 · 中文</a>
+                <a class="ab-dl-btn" href="images/resume-en.jpg" download data-i18n="aboutDlEn">下载简历 · 英文</a>
+              </div>
+            </div>
+
+            <div class="ab-about__block ab-about__block--b">
+              <span class="ab-about__mark">02</span>
+              <p data-i18n="aboutIntroP2">过去几年，我在不同的文化与工作环境中不断拓展自己的经验：做过媒体实习生，参与过播客、影像与内容创作；也曾在摩洛哥的联合国难民署从事传播工作，在台北与景德镇开展文化创意市集的田野研究。这些经历让我有机会进入不同人的生活，也逐渐形成了跨文化的观察视角。</p>
+            </div>
+
+            <div class="ab-about__block ab-about__block--c">
+              <span class="ab-about__mark">03</span>
+              <p data-i18n="aboutIntroP3">与此同时，我也越来越从一个内容的观察者和讲述者，走向一个主动的创造者。我开始学习设计、交互、AI与影像创作，尝试自己做网站、画插画、制作视觉作品，也在探索 AI 时代新的影像与叙事方式。</p>
+            </div>
+          </div>
+
+          <blockquote class="ab-about__quote" data-i18n="aboutIntroP4">我不太希望用某一种职业定义自己。相比成为单一领域的专家，我更希望成为一个能够观察、理解、表达，也能够把想法真正落地的创作者。</blockquote>
+
+          <div class="ab-about__sign">
+            <span class="ab-about__sign-text" data-i18n="aboutSign">黄锦暄 · Goldie</span>
+            <svg class="ab-about__sign-arrow" viewBox="0 0 120 30" aria-hidden="true"><path d="M 2 20 C 30 8, 70 6, 116 16"></path><path d="M 106 10 L 117 16 L 105 21"></path></svg>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- 公共页脚占位（由 common/layout.js 注入） -->
+  <div data-layout="footer"></div>
+
+  <script src="common/layout.js?v=6"></script>
+  <script src="music.js?v=6"></script>
+  <script src="footer-reveal.js?v=4"></script>
+
+  <script>
+  /* ============================================================
+     About 叙事动画 · 双语
+     语言读取：优先 window.__i18n.lang()，回退 localStorage['portfolio-lang']
+     ============================================================ */
+  (function () {
+    'use strict';
+
+    /* ---------- 双语内容 ---------- */
+    var COPY = {
+      zh: {
+        terminalLines: ['你好，你在找 Goldie 吗？'],
+        btnYes: '是的',
+        btnLook: '只是逛逛',
+        loading: '正在加载 GOLDIE...',
+        hint: '好像有点复杂。',
+        enter: '进入 →',
+        scannerTag: 'GOLDIE 档案扫描',
+        stats: [
+          { label: '档案对象', value: '黄锦暄（Goldie）' },
+          { label: '类型', value: '大概是个创意人类' },
+          { label: '状态', value: '还在探索中' },
+          { label: '好奇心', value: '98%', meter: 98 },
+          { label: '创造力', value: '91%', meter: 91 },
+          { label: '内省', value: '暂时无法完整识别', err: true },
+          { label: '当前使命', value: '做出有趣的东西。' },
+          { label: '人生规划', value: '加载中...' }
+        ],
+        occLabel: '职业扫描',
+        occWords: ['研究员', '设计师', '讲故事的人', '创作者', '...'],
+        occFinal: '不太好说。',
+        occNote: ''
+      },
+      en: {
+        terminalLines: ['WEBSITE: Hi.', 'You\'re looking for Goldie?'],
+        btnYes: 'YES',
+        btnLook: 'JUST LOOKING AROUND',
+        loading: 'LOADING GOLDIE...',
+        hint: 'Something seems complicated.',
+        enter: 'ENTER →',
+        scannerTag: 'GOLDIE SCANNER',
+        stats: [
+          { label: 'SUBJECT', value: 'Goldie Huang' },
+          { label: 'SPECIES', value: 'Creative Human (probably)' },
+          { label: 'STATUS', value: 'Still Exploring' },
+          { label: 'CURIOSITY', value: '98%', meter: 98 },
+          { label: 'CREATIVITY', value: '91%', meter: 91 },
+          { label: 'OVERTHINKING', value: 'ERROR', err: true },
+          { label: 'CURRENT MISSION', value: 'Make something interesting.' },
+          { label: 'LIFE PLAN', value: 'Loading...' }
+        ],
+        occLabel: 'OCCUPATION CHECK',
+        occWords: ['Researcher', 'Designer', 'Storyteller', 'Creator', '...'],
+        occFinal: 'Hard to explain.',
+        occNote: ''
+      }
+    };
+
+    /* ---------- 语言判定 ---------- */
+    function currentLang() {
+      try {
+        if (window.__i18n && window.__i18n.lang) {
+          return window.__i18n.lang();
+        }
+      } catch (e) {}
+      var saved = 'zh';
+      try { saved = localStorage.getItem('portfolio-lang') || 'zh'; } catch (e) {}
+      return saved === 'en' ? 'en' : 'zh';
+    }
+    var lang = currentLang();
+    var T = COPY[lang] || COPY.en;
+
+    /* 叙事动画语言跟随：记录当前语言，用于切换时重建 scanner / occupation */
+    var occIO = null;      // occupation 的 IntersectionObserver
+    var occGen = 0;        // occupation 打字循环代际（切换语言时递增以停止旧循环）
+    var langVal = lang;    // 当前生效的语言
+    var entryGen = 0;      // 首屏打字代际：语言切换时递增，使进行中的打字动画停止
+
+    /* 切换语言时更新 stage class */
+    var stage = document.getElementById('aboutStage');
+    function applyStageClass(l) {
+      if (stage) {
+        stage.classList.toggle('ab-stage-zh', l === 'zh');
+        stage.classList.toggle('ab-stage-en', l === 'en');
+      }
+    }
+    applyStageClass(lang);
+
+    /* ---------- 工具 ---------- */
+    function $(id) { return document.getElementById(id); }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    /* ---------- S01 · 打字 ---------- */
+    var termTxt = $('abTerminalTxt');
+    function typeLine(el, text, speed) {
+      var gen = entryGen; // 捕获调用时的代际
+      return new Promise(function (resolve) {
+        var i = 0;
+        (function tick() {
+          if (gen !== entryGen) { resolve(); return; } // 语言已切换：停止本次打字
+          if (i <= text.length) {
+            el.textContent = text.slice(0, i);
+            i++;
+            setTimeout(tick, speed || (text[i - 1] === ' ' ? 30 : 55));
+          } else {
+            resolve();
+          }
+        })();
+      });
+    }
+    async function runEntry() {
+      var term = $('abTerminal');
+      termTxt.textContent = '';
+      term.classList.add('is-typing');
+      for (var i = 0; i < T.terminalLines.length; i++) {
+        await typeLine(termTxt, T.terminalLines[i] + '\n');
+        await sleep(240);
+      }
+      await sleep(200);
+      var actions = $('abActions');
+      actions.hidden = false;
+      $('abBtnYes').querySelector('.ab-btn__label').textContent = T.btnYes;
+      $('abBtnLook').querySelector('.ab-btn__label').textContent = T.btnLook;
+      var btns = actions.querySelectorAll('.ab-entry__btn');
+      for (var b = 0; b < btns.length; b++) btns[b].classList.add('is-in');
+    }
+
+    /* ---------- S01 · 进度条 ---------- */
+    function fillBar(percent) {
+      return new Promise(function (resolve) {
+        $('abBar').style.width = percent + '%';
+        setTimeout(resolve, 380);
+      });
+    }
+    async function runLoader() {
+      var myGen = entryGen;
+      $('abLoader').classList.add('is-in');
+      // LOADING 打字机效果（与进度条并行推进）
+      var lbl = $('abLoaderLabel');
+      lbl.textContent = '';
+      var typing = typeLine(lbl, T.loading, 95);
+      var steps = [25, 63, 89, 97];
+      var barRun = (async function () {
+        for (var i = 0; i < steps.length; i++) {
+          await fillBar(steps[i]);
+          await sleep(260);
+        }
+      })();
+      await Promise.all([typing, barRun]);
+      await sleep(700); // 停在 97%
+      var hint = $('abHint');
+      hint.classList.add('is-in'); // 先显示空框
+      if (myGen === entryGen) {
+        await typeLine(hint, T.hint, 48); // 「Something seems complicated.」逐字打出
+      } else {
+        hint.textContent = T.hint; // 语言已切换：直接显示新语言提示
+      }
+      var arrow = document.querySelector('.ab-entry__arrow');
+      if (arrow) arrow.classList.add('is-in'); // 提示框出现后显示手绘箭头
+      await sleep(1300);
+      await fillBar(100);
+      await sleep(420);
+      var enter = $('abEnter');
+      enter.querySelector('.ab-btn__label').textContent = T.enter;
+      enter.classList.add('is-in');
+    }
+
+    /* ---------- S01 · 进入扫描器 ---------- */
+    function revealScanner() {
+      // 点击 ENTER 后，显示 scanner / occupation / who 板块
+      document.querySelectorAll('.ab-enter-hidden').forEach(function (s) {
+        s.classList.remove('ab-enter-hidden');
+      });
+      // 重置页脚橙红动画，使其可二次触发
+      var ft = document.querySelector('.footer');
+      if (ft) {
+        ft.classList.remove('is-active');
+        delete ft.dataset.revealed;
+        if (typeof window.__initFooterReveal === 'function') {
+          window.__initFooterReveal();
+        }
+      }
+      $('abEntry').style.opacity = '0';
+      $('abEntry').style.transition = 'opacity 0.7s ease';
+      setTimeout(function () {
+        $('abEntry').style.display = 'none';
+        document.getElementById('abScanner').classList.add('is-revealed');
+        animateCounters(); // 游戏式数值滚动动画
+        $('abScanner').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 700);
+    }
+
+    /* ---------- 游戏式数值滚动动画：数字从 0 递增到目标 ---------- */
+    function animateCounters() {
+      var nums = document.querySelectorAll('.ab-stat__num[data-count]');
+      nums.forEach(function (el, idx) {
+        var target = parseInt(el.getAttribute('data-count'), 10);
+        var delay = 420 + idx * 100; // 与行 reveal 错开
+        var dur = 1500;
+        var start = null;
+        function step(ts) {
+          if (start === null) start = ts;
+          var t = Math.min((ts - start) / dur, 1);
+          var eased = 1 - Math.pow(1 - t, 3); // ease-out-cubic
+          el.textContent = Math.round(target * eased) + '%';
+          if (t < 1) requestAnimationFrame(step);
+          else el.textContent = target + '%';
+        }
+        setTimeout(function () { requestAnimationFrame(step); }, delay);
+      });
+    }
+
+    /* ---------- S02 · 注入统计 ---------- */
+    function buildScanner() {
+      var tag = $('abScannerTag');
+      tag.textContent = T.scannerTag;
+      var list = $('abScannerStats');
+      list.innerHTML = '';
+      T.stats.forEach(function (s) {
+        var row = document.createElement('div');
+        row.className = 'ab-stat';
+        var label = document.createElement('span');
+        label.className = 'ab-stat__label';
+        label.textContent = s.label;
+        row.appendChild(label);
+        var val = document.createElement('span');
+        val.className = 'ab-stat__value';
+        if (s.err) {
+          var em = document.createElement('span');
+          em.className = 'ab-err';
+          em.textContent = s.value;
+          val.appendChild(em);
+        } else if (typeof s.meter === 'number') {
+          val.className = 'ab-stat__value ab-stat--bar';
+          var valTxt = document.createElement('span');
+          valTxt.className = 'ab-stat__num';
+          valTxt.dataset.count = s.meter; // 目标数值（游戏式滚动动画）
+          valTxt.textContent = '0%';
+          val.appendChild(valTxt);
+          var meter = document.createElement('span');
+          meter.className = 'ab-stat__meter';
+          meter.innerHTML = '<span class="ab-stat__meter-fill"></span>';
+          meter.querySelector('.ab-stat__meter-fill').style.setProperty('--meter', s.meter + '%');
+          val.appendChild(meter);
+        } else {
+          val.textContent = s.value;
+        }
+        row.appendChild(val);
+        list.appendChild(row);
+      });
+    }
+
+    /* ---------- S02 · 视差 ---------- */
+    var frame = $('abScannerFrame');
+    if (frame) {
+      var px = 0, py = 0, tx = 0, ty = 0, raf = null;
+      window.addEventListener('mousemove', function (e) {
+        var r = frame.getBoundingClientRect();
+        tx = ((e.clientX - (r.left + r.width / 2)) / r.width) * 8;
+        ty = ((e.clientY - (r.top + r.height / 2)) / r.height) * 8;
+      });
+      (function loop() {
+        px += (tx - px) * 0.06;
+        py += (ty - py) * 0.06;
+        frame.style.transform = 'translate(' + px.toFixed(2) + 'px,' + py.toFixed(2) + 'px)';
+        raf = requestAnimationFrame(loop);
+      })();
+    }
+
+    /* ---------- S02A · 职业打字循环 ---------- */
+    async function runOccupation() {
+      var label = $('abOccLabel');
+      label.textContent = T.occLabel;
+      var type = $('abOccType');
+      var note = $('abOccNote');
+      type.innerHTML = '<span id="abOccTypeTxt"></span><span class="ab-occupation__caret"></span>';
+      var txt = $('abOccTypeTxt');
+      var gen = ++occGen; // 新代际，旧循环将自动停止
+
+      // 检测是否进入视口
+      var started = false;
+      if (occIO) occIO.disconnect();
+      occIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && !started) {
+            started = true;
+            occIO.disconnect();
+            loop();
+          }
+        });
+      }, { threshold: 0.4 });
+      occIO.observe(type);
+
+      async function loop() {
+        var highlightWords = [T.occFinal, 'Just Goldie.'];
+        var words = T.occWords.concat(highlightWords);
+        for (var w = 0; w < words.length; w++) {
+          if (gen !== occGen) return; // 语言切换时停止旧循环
+          var word = words[w];
+          var isHighlight = w >= words.length - highlightWords.length;
+          var isFinal = w === words.length - 1;
+          // 打字
+          for (var i = 0; i <= word.length; i++) {
+            if (isHighlight) {
+              // 高亮词用黄色 highlight，且逐字打出（打字机效果）
+              if (!type.querySelector('.ab-type-hl')) {
+                type.innerHTML = '<span class="ab-type-hl"></span><span class="ab-occupation__caret"></span>';
+              }
+              type.querySelector('.ab-type-hl').textContent = word.slice(0, i);
+              txt = type.querySelector('.ab-type-hl');
+            } else {
+              txt.textContent = word.slice(0, i);
+            }
+            await sleep(90);
+          }
+          if (isFinal) {
+            await sleep(1200);
+            return;
+          }
+          if (isHighlight) {
+            await sleep(900); // 高亮词打完后稍停，再切到下一个
+          } else {
+            await sleep(1400);
+          }
+          // 删除
+          for (var d = word.length; d >= 0; d--) {
+            txt.textContent = word.slice(0, d);
+            await sleep(40);
+          }
+          await sleep(200);
+        }
+      }
+    }
+
+    /* ---------- 蛇形边框：SVG 圆角矩形 + JS 动画 ---------- */
+    function initSnakes() {
+      ['abBtnYes', 'abBtnLook', 'abEnter'].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (!btn) return;
+        var svg = btn.querySelector('.ab-btn__snake');
+        var rect = btn.querySelector('.ab-btn__snake rect');
+        if (!svg || !rect) return;
+
+        function setup() {
+          // SVG 实际渲染尺寸（viewBox 与之 1:1），无拉伸变形，圆角贴合按钮边缘
+          var sr = svg.getBoundingClientRect();
+          var w = sr.width;
+          var h = sr.height;
+          svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+          var inset = 1.5; // 半线宽，让描边居中于按钮最外缘
+          rect.setAttribute('x', inset);
+          rect.setAttribute('y', inset);
+          rect.setAttribute('width', Math.max(1, w - 2 * inset));
+          rect.setAttribute('height', Math.max(1, h - 2 * inset));
+          rect.setAttribute('rx', '14');
+          rect.setAttribute('ry', '14');
+          var L = rect.getTotalLength();
+          rect.setAttribute('stroke-dasharray', L);
+          rect.setAttribute('stroke-dashoffset', L); // 初始完全不可见
+          if (btn.__snakeLen == null) btn.__snakeLen = L;
+        }
+        setup();
+
+        // rAF 逐帧动画，从 L → 0（生长）或 0 → L（收缩）
+        var rafId = null;
+        var playing = false;
+        function animate(target) {
+          if (playing && rafId != null) cancelAnimationFrame(rafId);
+          playing = true;
+          var start = parseFloat(rect.getAttribute('stroke-dashoffset') || btn.__snakeLen);
+          var diff = target - start;
+          var t0 = performance.now();
+          var DUR = 900;
+          function step(now) {
+            var t = Math.min((now - t0) / DUR, 1);
+            var eased = 1 - Math.pow(1 - t, 3); // ease-out-cubic
+            rect.setAttribute('stroke-dashoffset', (start + diff * eased));
+            if (t < 1) {
+              rafId = requestAnimationFrame(step);
+            } else {
+              rect.setAttribute('stroke-dashoffset', target); // 强制到目标，杜绝中途卡住
+              playing = false;
+              rafId = null;
+            }
+          }
+          rafId = requestAnimationFrame(step);
+        }
+
+        btn.addEventListener('mouseenter', function () {
+          // 若初次 setup 时按钮不可见（display:none），viewBox 会是 0，重新初始化
+          if (!svg.getAttribute('viewBox') || svg.getAttribute('viewBox') === '0 0 0 0') {
+            setup();
+          }
+          svg.style.opacity = '1'; // 悬停时显示橙红轮廓
+          animate(0);
+        });
+        btn.addEventListener('mouseleave', function () {
+          svg.style.opacity = '0'; // 移开立即隐藏轮廓（无论是否已点击）
+          animate(btn.__snakeLen);
+        });
+
+        // 窗口尺寸变化时重算
+        window.addEventListener('resize', function () {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+          playing = false;
+          setup();
+        });
+      });
+    }
+
+    /* ---------- 启动 ---------- */
+    /* 首屏（terminal/按钮/loading/hint/enter）文字跟随语言切换 */
+    function updateStageText(l) {
+      entryGen++; // 中断进行中的首屏打字动画
+      T = COPY[l] || COPY.en;
+      termTxt.textContent = T.terminalLines.join('\n') + '\n';
+      var yes = $('abBtnYes'), look = $('abBtnLook');
+      var yesL = yes && yes.querySelector('.ab-btn__label');
+      var lookL = look && look.querySelector('.ab-btn__label');
+      if (yesL) yesL.textContent = T.btnYes;
+      if (lookL) lookL.textContent = T.btnLook;
+      var lbl = $('abLoaderLabel');
+      if (lbl) lbl.textContent = T.loading;
+      var hint = $('abHint');
+      if (hint) hint.textContent = T.hint;
+      var ent = $('abEnter');
+      var entL = ent && ent.querySelector('.ab-btn__label');
+      if (entL) entL.textContent = T.enter;
+    }
+
+    /* ---------- 语言切换跟随：首屏文字 + scanner / occupation ---------- */
+    function initLangWatcher() {
+      setInterval(function () {
+        var newLang = 'zh';
+        try {
+          newLang = window.__i18n ? window.__i18n.lang() : (localStorage.getItem('portfolio-lang') || 'zh');
+        } catch (e) {}
+        newLang = newLang === 'en' ? 'en' : 'zh';
+        if (newLang === langVal) return;
+        langVal = newLang;
+        T = COPY[newLang] || COPY.en;
+        applyStageClass(newLang);
+        updateStageText(newLang); // 首屏 terminal / 按钮 / loading / hint / enter 跟随切换
+        buildScanner();  // 重建 scanner 内容（tag + stats，中文/英文）
+        animateCounters(); // 重新播放数值滚动动画
+        runOccupation(); // 重置 occupation 打字循环（新语言）
+      }, 500);
+    }
+
+    function boot() {
+      buildScanner();
+      runOccupation();
+      initSnakes();
+      initLangWatcher();
+      runEntry().then(function () {
+        // 用户点击
+        $('abBtnYes').addEventListener('click', function () {
+          this.classList.add('is-active'); // 点击后保持黄色填充
+          enter();
+        });
+        $('abBtnLook').addEventListener('click', function () {
+          this.classList.add('is-active');
+          enter();
+        });
+      });
+    }
+    function enter() {
+      // 点击 YES / JUST LOOKING AROUND 后，隐藏前面的问答内容，只保留 LOADING + 进度条
+      var term = $('abTerminal');
+      if (term) term.style.display = 'none';
+      var actions = $('abActions');
+      if (actions) actions.style.display = 'none';
+      runLoader().then(function () {
+        var en = $('abEnter');
+        en.addEventListener('click', function () {
+          this.classList.add('is-active');
+          revealScanner();
+        });
+      });
+    }
+
+    // 等待 i18n 就绪（若已被 layout.js 动态加载，可能需稍等）
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      setTimeout(boot, 60);
+    }
+  })();
+  </script>
+
+  <!-- 彩色光晕背景驱动（与首页一致） -->
+  <script>
+  (function initAboutGlow() {
+    var blobs = document.querySelectorAll('.glow-blob');
+    if (!blobs.length) return;
+    var items = [];
+    blobs.forEach(function (b, i) {
+      var rw = b.offsetWidth, rh = b.offsetHeight;
+      items.push({
+        el: b, w: rw, h: rh,
+        x: rw / 2 + (window.innerWidth - rw) * (0.1 + i * (0.8 / (blobs.length - 1))),
+        y: rh / 2 + (window.innerHeight - rh) * (0.12 + ((i * 0.37) % 0.75)),
+        vx: (Math.random() * 2 - 1) * 150,
+        vy: (Math.random() * 2 - 1) * 150
+      });
+    });
+    function tick() {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      items.forEach(function (it) {
+        it.x += it.vx * 0.016;
+        it.y += it.vy * 0.016;
+        var halfW = it.w / 2, halfH = it.h / 2;
+        if (it.x < halfW) { it.x = halfW; it.vx = Math.abs(it.vx); }
+        if (it.x > vw - halfW) { it.x = vw - halfW; it.vx = -Math.abs(it.vx); }
+        if (it.y < halfH) { it.y = halfH; it.vy = Math.abs(it.vy); }
+        if (it.y > vh - halfH) { it.y = vh - halfH; it.vy = -Math.abs(it.vy); }
+      });
+      for (var i = 0; i < items.length; i++) {
+        for (var j = i + 1; j < items.length; j++) {
+          var a = items[i], b = items[j];
+          var dx = b.x - a.x, dy = b.y - a.y;
+          var minDist = (a.w + b.w) / 2 * 0.8;
+          var dist = Math.hypot(dx, dy);
+          if (dist < minDist && dist > 0) {
+            var nx = dx / dist, ny = dy / dist;
+            var vAn = a.vx * nx + a.vy * ny;
+            var vBn = b.vx * nx + b.vy * ny;
+            a.vx += (vBn - vAn) * nx;
+            a.vy += (vBn - vAn) * ny;
+            b.vx += (vAn - vBn) * nx;
+            b.vy += (vAn - vBn) * ny;
+            var overlap = (minDist - dist) / 2;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            b.x += nx * overlap; b.y += ny * overlap;
+          }
+        }
+      }
+      items.forEach(function (it) {
+        it.el.style.transform = 'translate(' + (it.x - it.w / 2) + 'px,' + (it.y - it.h / 2) + 'px)';
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

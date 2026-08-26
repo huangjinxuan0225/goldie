@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <script src="common/mobile-fit.js?v=5"></script>
+  <meta name="description" content="Goldie - 联系我" />
+  <title>Goldie · 联系我</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Kalam:wght@400;500;700&family=Caveat:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css?v=291" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/english-handwriting.woff2?v=20" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/chinese-handwriting.woff2?v=20" />
+  <link rel="preload" as="image" href="images/card-front.png?v=1" />
+  <link rel="preload" as="image" href="images/card-back.png?v=1" />
+  <style>
+    /* 标题：与其他详情页同款（eyebrow + 手写大标题），文字保持原位置 */
+    :root {
+      --ab-ink: #0b0b0d;
+      --ab-dim: #6a6a70;
+      --ab-yellow: #ffde59;
+    }
+    .contact-text__head .insight-eyebrow {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.34em;
+      color: var(--ab-dim);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .contact-text__title {
+      font-family: "PingFang SC", sans-serif;
+      font-weight: 500;
+      font-size: clamp(36px, 6vw, 60px);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .ab-stage-zh .contact-text__title {
+      font-family: "ChineseHandwriting", "PingFang SC", cursive;
+    }
+    .ab-stage-en .contact-text__title {
+      font-family: "EnglishHandwriting", "Caveat", cursive;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    /* 联系信息：汉字→中文手写体，数字/字母→英文手写体（靠字体回退自动分配） */
+    .contact-text__name-cn {
+      font-family: "ChineseHandwriting", "PingFang SC", cursive;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .contact-text__name-en {
+      font-family: "EnglishHandwriting", "ChineseHandwriting", "PingFang SC", cursive;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+    .contact-text__label {
+      font-family: "EnglishHandwriting", "ChineseHandwriting", "PingFang SC", cursive;
+      font-weight: 500;
+    }
+    .contact-text__value {
+      font-family: "EnglishHandwriting", "ChineseHandwriting", "PingFang SC", cursive;
+      font-weight: 500;
+    }
+  </style>
+  <script src="i18n.js?v=20260916"></script>
+</head>
+<body class="has-cursor">
+  <div data-layout="header"></div>
+
+  <main class="contact-stage ab-stage-zh" id="contactStage">
+    <!-- 毛玻璃光晕背景：多个光斑缓慢漂浮 -->
+    <div class="contact-bg" id="contactBg" aria-hidden="true">
+      <div class="contact-bg__blob contact-bg__blob--1"></div>
+      <div class="contact-bg__blob contact-bg__blob--2"></div>
+      <div class="contact-bg__blob contact-bg__blob--3"></div>
+      <div class="contact-bg__blob contact-bg__blob--4"></div>
+      <div class="contact-bg__blob contact-bg__blob--5"></div>
+    </div>
+
+    <!-- 左侧：联系方式文字 -->
+    <section class="contact-text">
+      <div class="contact-text__head">
+        <span class="insight-eyebrow" data-i18n="contactEyebrow">CONTACT — 005 / 联系我</span>
+        <h2 class="contact-text__title" data-i18n="contactTitle">联系我</h2>
+      </div>
+
+      <!-- 姓名 -->
+      <p class="contact-text__name-cn">黄锦暄</p>
+      <p class="contact-text__name-en">HUANG（GOLDIE）JIN XUAN</p>
+
+      <!-- 电话 -->
+      <p class="contact-text__row">
+        <span class="contact-text__label" data-i18n="contactTel">电话</span>
+        <a class="contact-text__value" href="tel:+8618072948586">86-18072948586</a>
+      </p>
+
+      <!-- 邮箱 -->
+      <p class="contact-text__row">
+        <span class="contact-text__label" data-i18n="contactEmail">邮箱</span>
+        <a class="contact-text__value" href="mailto:huangjinxuan0225@outlook.com">
+          huangjinxuan0225@outlook.com
+        </a>
+      </p>
+    </section>
+
+    <!-- 中间：悬浮 3D 卡片 -->
+    <section class="contact-card-zone" aria-label="3D 展示卡片">
+      <div class="tilt-card" id="tiltCard">
+        <div class="tilt-card__inner">
+          <!-- 卡片正面 -->
+          <img class="tilt-card__face tilt-card__face--front"
+               src="images/card-front.png?v=1"
+               alt="联系卡片"
+               data-card-front />
+          <!-- 卡片背面 -->
+          <img class="tilt-card__face tilt-card__face--back"
+               src="images/card-back.png?v=1"
+               alt="联系卡片背面"
+               data-card-back />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-layout="footer"></div>
+
+  <script src="common/layout.js?v=6"></script>
+  <script src="contact.js?v=29"></script>
+  <script src="music.js?v=6"></script>
+  <script src="footer-reveal.js?v=2"></script>
+  <!-- 语言切换：首帧同步 ab-stage-zh/en（i18n.js 的 applyLang 负责之后统一驱动切换） -->
+  <script>
+  (function initContactLang() {
+    var stage = document.getElementById('contactStage');
+    if (!stage) return;
+    var cur = 'zh';
+    try {
+      cur = localStorage.getItem('portfolio-lang') || 'zh';
+    } catch (e) {}
+    cur = cur === 'en' ? 'en' : 'zh';
+    stage.classList.toggle('ab-stage-zh', cur === 'zh');
+    stage.classList.toggle('ab-stage-en', cur === 'en');
+  })();
+  </script>
+</body>
+</html>

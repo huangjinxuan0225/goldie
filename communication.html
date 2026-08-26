@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <script src="common/mobile-fit.js?v=5"></script>
+  <meta name="description" content="Goldie - 表达" />
+  <title>Goldie · 表达</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Kalam:wght@400;500;700&family=Caveat:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css?v=291" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/english-handwriting.woff2?v=20" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/chinese-handwriting.woff2?v=20" />
+  <style>
+    /* ============================================================
+       表达页 · 自定义样式
+       ============================================================ */
+
+    /* ============================================================
+       页首标题（与洞察/创造详情页同款：eyebrow + 手写大标题 + 黄边副标）
+       ============================================================ */
+    :root {
+      --ab-bg: #ffffff;
+      --ab-ink: #0b0b0d;
+      --ab-dim: #6a6a70;
+      --ab-line: rgba(11, 11, 13, 0.14);
+      --ab-yellow: #ffde59;
+      --ab-orange: #ff5a1f;
+    }
+
+    /* 标题：与洞察详情页完全一致 */
+    .insight-head { margin-bottom: 48px; }
+    .insight-eyebrow {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.34em;
+      color: var(--ab-dim);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .insight-title {
+      font-family: "PingFang SC", sans-serif;
+      font-weight: 500;
+      font-size: clamp(36px, 6vw, 60px);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+    .ab-stage-zh .insight-title {
+      font-family: "ChineseHandwriting", "PingFang SC", cursive;
+    }
+    .ab-stage-en .insight-title {
+      font-family: "EnglishHandwriting", "Caveat", cursive;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    .insight-head-sub {
+      font-size: 19px;
+      line-height: 1.7;
+      color: var(--ab-ink);
+      border-left: 2px solid var(--ab-yellow);
+      padding-left: 18px;
+    }
+    .ab-stage-zh .insight-head-sub { white-space: nowrap; overflow: visible; }
+    .ab-stage-en .insight-head-sub { white-space: pre-line; }
+
+    /* 页面背景光晕：改用全局 .glow-bg（与首页、关于我一致，见 style.css） */
+    .exp-page {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .exp-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ---------- 主视觉 ---------- */
+    .exp-hero {
+      min-height: 78vh;
+      padding-bottom: 60px;
+    }
+    .exp-hero__head {
+      margin-bottom: 22px;
+      animation: exp-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .exp-hero__subtitle {
+      margin: 0 0 30px;
+      font-size: clamp(17px, 2.4vw, 22px);
+      font-weight: 500;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
+      animation: exp-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.12s;
+    }
+    .exp-hero__body {
+      max-width: 760px;
+      animation: exp-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.12s;
+    }
+    .exp-hero__lead {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px 26px;
+      margin: 8px 0 22px;
+      font-size: clamp(17px, 2.6vw, 23px);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .exp-hero__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    /* 三个引导词跟随语言切换手写体（与 insight-title 同款机制） */
+    .ab-stage-zh .exp-hero__item {
+      font-family: "ChineseHandwriting", "PingFang SC", cursive;
+      font-weight: 400;
+    }
+    .ab-stage-en .exp-hero__item {
+      font-family: "EnglishHandwriting", "Caveat", cursive;
+      font-weight: 400;
+      font-size: 1.08em;
+      letter-spacing: 0.01em;
+      text-shadow: 0.25px 0 0 rgba(0,0,0,0.55), -0.25px 0 0 rgba(0,0,0,0.55), 0 0.25px 0 rgba(0,0,0,0.55), 0 -0.25px 0 rgba(0,0,0,0.55);
+    }
+    /* 马卡龙光球：内部柔和高光 + 多层弥散光晕，与背景光斑同质感 */
+    .exp-hero__dot {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%,
+          rgba(255, 255, 255, 0.85) 0%,
+          var(--c) 48%,
+          color-mix(in srgb, var(--c) 55%, transparent) 100%);
+      box-shadow:
+        0 0 8px color-mix(in srgb, var(--c) 60%, transparent),
+        0 0 18px color-mix(in srgb, var(--c) 38%, transparent),
+        0 0 34px color-mix(in srgb, var(--c) 20%, transparent);
+    }
+    .exp-hero__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 34px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: #ffd97e;
+      color: #3a2c12;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      box-shadow: 0 14px 34px rgba(255, 183, 92, 0.38);
+      animation: exp-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.24s;
+    }
+    .exp-hero__cta-pulse {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff9a56;
+    }
+    .exp-hero__cta-pulse::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid #ff9a56;
+      animation: exp-ping 1.7s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .exp-hero__cta-arrow {
+      font-size: 15px;
+    }
+    @keyframes exp-ping {
+      0%   { transform: scale(0.55); opacity: 1; }
+      100% { transform: scale(1.7);  opacity: 0; }
+    }
+    .exp-hero__scroll {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 52px;
+      color: var(--text-dim);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      animation: exp-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both 0.4s;
+    }
+    .exp-hero__scroll-line {
+      position: relative;
+      overflow: hidden;
+      width: 1px;
+      height: 46px;
+      background: rgba(255, 154, 86, 0.22);
+    }
+    .exp-hero__scroll-line::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: -50%;
+      width: 100%;
+      height: 50%;
+      background: #ff9a56;
+      animation: exp-drop 1.8s ease-in-out infinite;
+    }
+    @keyframes exp-drop {
+      0%       { top: -50%; }
+      55%, 100% { top: 110%; }
+    }
+    @keyframes exp-rise {
+      from { opacity: 0; transform: translateY(26px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ---------- 作品分组 ---------- */
+    .exp-section {
+      padding: 30px 0 130px;
+    }
+    .exp-group {
+      margin-bottom: 96px;
+    }
+    .exp-group:last-child {
+      margin-bottom: 0;
+    }
+    .exp-group__head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+      margin-bottom: 48px;
+      animation: exp-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .exp-group:nth-of-type(2) .exp-group__head { animation-delay: 0.08s; }
+    .exp-group:nth-of-type(3) .exp-group__head { animation-delay: 0.16s; }
+    .exp-group__no {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+    .exp-group__title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(22px, 3.4vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .exp-group__sub {
+      margin-left: auto;
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+
+    /* ---------- 彩色泡泡墙 ---------- */
+    .com-bubbles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 48px 28px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 10px 44px;
+    }
+    .com-orb {
+      position: relative;
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      text-decoration: none;
+      /* 毛玻璃质感：半透明色心 + 弱高光 + 磨砂噪点，无硬边界、无反光 */
+      background:
+        radial-gradient(circle at 35% 30%,
+          rgba(255, 255, 255, 0.22) 0%,
+          rgba(255, 255, 255, 0) 48%),
+        color-mix(in srgb, var(--orb) 74%, rgba(255, 255, 255, 0.06));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow:
+        0 0 18px color-mix(in srgb, var(--orb) 34%, transparent),
+        0 0 44px color-mix(in srgb, var(--orb) 20%, transparent),
+        inset 0 1px 2px rgba(255, 255, 255, 0.16);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+      cursor: pointer;
+    }
+    .com-orb:hover {
+      transform: translateY(-6px) scale(1.06);
+      box-shadow:
+        0 0 26px color-mix(in srgb, var(--orb) 48%, transparent),
+        0 0 56px color-mix(in srgb, var(--orb) 30%, transparent),
+        inset 0 1px 2px rgba(255, 255, 255, 0.16);
+      z-index: 3;
+    }
+    /* 磨砂噪点纹理（模拟毛玻璃颗粒），位于文字之下 */
+    .com-orb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      opacity: 0.38;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .com-orb > * {
+      position: relative;
+      z-index: 1;
+    }
+    /* 悬停光环 */
+    .com-orb::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1.5px solid color-mix(in srgb, var(--orb) 60%, transparent);
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.35s, transform 0.35s;
+    }
+    .com-orb:hover::before {
+      opacity: 0.5;
+      transform: scale(1.02);
+    }
+    /* 入场动画 */
+    .com-orb:not(.is-visible) {
+      opacity: 0;
+      transform: translateY(30px) scale(0.9);
+    }
+    .com-orb.is-visible {
+      animation: orb-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    @keyframes orb-in {
+      from { opacity: 0; transform: translateY(30px) scale(0.9); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .com-orb__type {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.92;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      border-radius: 20px;
+      padding: 1px 8px;
+    }
+    .com-orb__name {
+      font-family: "PingFang SC", sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 0 6px;
+    }
+    .com-orb__title {
+      font-family: "PingFang SC", sans-serif;
+      font-size: 10.5px;
+      line-height: 1.3;
+      opacity: 0.95;
+      padding: 0 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* 英文版：媒体名和题目更长，缩小字号并允许题目 3 行 */
+    .lang-en .com-orb__name {
+      font-size: 12.5px;
+    }
+    .lang-en .com-orb__title {
+      font-size: 9px;
+      line-height: 1.3;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+    .com-orb__role {
+      font-family: "PingFang SC", sans-serif;
+      font-size: 11px;
+      opacity: 0.9;
+      letter-spacing: 0.02em;
+    }
+    .com-orb--poster {
+      cursor: zoom-in;
+    }
+    /* 右上角进入指示 */
+    .com-orb__go {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111;
+      opacity: 0;
+      transform: translate(5px, -5px);
+      transition: opacity 0.3s, transform 0.3s;
+      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.4);
+    }
+    .com-orb:hover .com-orb__go {
+      opacity: 1;
+      transform: none;
+    }
+    /* 底部「打开链接」提示胶囊 */
+    .com-orb__link {
+      position: absolute;
+      left: 50%;
+      bottom: -15px;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0b0b0d;
+      font-family: "Space Grotesk", "PingFang SC", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+      white-space: nowrap;
+      z-index: 2;
+      transition: background 0.3s, color 0.3s, transform 0.3s;
+    }
+    .com-orb__link-arrow {
+      font-size: 12px;
+    }
+    .com-orb:hover .com-orb__link {
+      background: #0b0b0d;
+      color: #fff;
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    /* ---------- 网页预览弹窗（内嵌加载外部链接） ---------- */
+    .web-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10001; /* 高于自定义光标层(9999) */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .web-modal[hidden] {
+      display: none;
+    }
+    .web-modal__backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 11, 13, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .web-modal__box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(1100px, 96vw);
+      height: min(88vh, 900px);
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      animation: videoModalIn 0.25s ease;
+    }
+    .web-modal__toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .web-modal__meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .web-modal__source {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .web-modal__title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0b0b0d;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .web-modal__actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .web-modal__open {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #0b0b0d;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .web-modal__open:hover { opacity: 0.85; }
+    .web-modal__close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: #f0f0f2;
+      color: #0b0b0d;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .web-modal__close:hover { background: #e2e2e6; transform: rotate(90deg); }
+    .web-modal__stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #fff;
+    }
+    .web-modal__frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #fff;
+    }
+    .web-modal__loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #fff;
+      transition: opacity 0.3s;
+      z-index: 2;
+    }
+    .web-modal__loading.is-hide { opacity: 0; pointer-events: none; }
+    .web-modal__spinner {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #e6e6ea;
+      border-top-color: #0b0b0d;
+      animation: webSpin 0.8s linear infinite;
+    }
+    @keyframes webSpin { to { transform: rotate(360deg); } }
+    .web-modal__loading-text { font-size: 13px; color: var(--text-dim); }
+    .web-modal__fail {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: none;
+    }
+    .web-modal__fail.is-show { display: block; }
+    @media (max-width: 640px) {
+      .web-modal { padding: 0; }
+      .web-modal__box {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    /* ---------- 移动端 ---------- */
+    @media (max-width: 640px) {
+      .exp-hero {
+        min-height: auto;
+      }
+      .exp-hero__scroll {
+        display: none;
+      }
+      .exp-group__sub {
+        margin-left: 0;
+        width: 100%;
+      }
+      .exp-section {
+        padding-top: 10px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .com-orb:not(.is-visible) { opacity: 1; transform: none; }
+      .com-orb.is-visible { animation: none; }
+      .exp-hero__head, .exp-hero__subtitle, .exp-hero__body, .exp-hero__cta, .exp-hero__scroll, .exp-group__head { animation: none; }
+    }
+  </style>
+  <script src="i18n.js?v=20260916"></script>
+</head>
+<body class="has-cursor">
+  <!-- 彩色光晕背景（与首页、关于我一致） -->
+  <div class="glow-bg" aria-hidden="true">
+    <div class="glow-blob glow-blob--1"></div>
+    <div class="glow-blob glow-blob--2"></div>
+    <div class="glow-blob glow-blob--3"></div>
+    <div class="glow-blob glow-blob--4"></div>
+    <div class="glow-blob glow-blob--5"></div>
+    <div class="glow-blob glow-blob--6"></div>
+  </div>
+
+  <div data-layout="header"></div>
+
+  <main class="exp-page">
+
+    <!-- 主视觉：引导访客点击泡泡打开链接 -->
+    <section class="section section--page exp-hero ab-stage-zh" id="expStage">
+      <div class="exp-wrap">
+        <!-- 标题：与洞察详情页同款（eyebrow + 手写大标题 + 黄边副标） -->
+        <header class="insight-head">
+          <span class="insight-eyebrow" data-i18n="expressionEyebrow">STORY — 003 / 讲述故事</span>
+          <h2 class="insight-title" data-i18n="expressionTitle">用文字、声音、画面讲故事</h2>
+          <p class="insight-head-sub" data-i18n="expSubtitle">记录真实的人与事，讲述值得被听见的故事。<br>这里收录了我发表过的媒体作品，每一个彩色泡泡都是一扇门——点进去，就能看到原文链接。</p>
+        </header>
+        <div class="exp-hero__body">
+          <p class="exp-hero__lead">
+            <span class="exp-hero__item"><span class="exp-hero__dot" style="--c:#ffe29e"></span><span data-i18n="expLeadItem1">写下的文字</span></span>
+            <span class="exp-hero__item"><span class="exp-hero__dot" style="--c:#ffbd8e"></span><span data-i18n="expLeadItem2">录下的声音</span></span>
+            <span class="exp-hero__item"><span class="exp-hero__dot" style="--c:#f5a29b"></span><span data-i18n="expLeadItem3">设计的画面</span></span>
+          </p>
+          <div class="exp-hero__cta">
+            <span class="exp-hero__cta-pulse"></span>
+            <span data-i18n="expCta">点击任意泡泡 · 打开对应链接</span>
+            <span class="exp-hero__cta-arrow">↗</span>
+          </div>
+          <div class="exp-hero__scroll">
+            <span data-i18n="expScrollHint">往下滑动 · 探索我的作品</span>
+            <span class="exp-hero__scroll-line"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作品分组 -->
+    <section class="exp-section">
+      <div class="exp-wrap">
+
+        <!-- 文章 -->
+        <div class="exp-group">
+          <div class="exp-group__head">
+            <span class="exp-group__no">01</span>
+            <h3 class="exp-group__title" data-i18n="expGroupArticle">文章</h3>
+            <p class="exp-group__sub" data-i18n="expGroupArticleSub">在报刊与新闻平台上发表的文字</p>
+          </div>
+          <div class="com-bubbles">
+            <a class="com-orb com-orb--01 com-orb--article" href="https://www.zjwx.gov.cn/art/2022/8/23/art_1673572_58871888.html" target="_blank" rel="noopener" data-i18n-tip="expTitle1" title="Z世代的年轻人怎么看网红？" style="--orb:#ffd977">
+              <span class="com-orb__go" aria-hidden="true">↗</span>
+              <span class="com-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="com-orb__name" data-i18n="expMedia1">浙江新闻</span>
+              <span class="com-orb__title" data-i18n="expTitle1">Z世代的年轻人怎么看网红？</span>
+              <span class="com-orb__role" data-i18n="expRole1">采访手记</span>
+              <span class="com-orb__link"><span data-i18n="expOpenLink">打开链接</span><span class="com-orb__link-arrow">↗</span></span>
+            </a>
+
+            <a class="com-orb com-orb--02 com-orb--article" href="https://zjrb.zjol.com.cn/html/2022-08/16/content_3578704.htm?div=-1" target="_blank" rel="noopener" data-i18n-tip="expTitle2" title="卢骁：急诊室里感受人间悲欢" style="--orb:#ffc662">
+              <span class="com-orb__go" aria-hidden="true">↗</span>
+              <span class="com-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="com-orb__name" data-i18n="expMedia2">浙江日报</span>
+              <span class="com-orb__title" data-i18n="expTitle2">卢骁：急诊室里感受人间悲欢</span>
+              <span class="com-orb__role" data-i18n="expRole2">学生记者</span>
+              <span class="com-orb__link"><span data-i18n="expOpenLink">打开链接</span><span class="com-orb__link-arrow">↗</span></span>
+            </a>
+
+            <a class="com-orb com-orb--03 com-orb--article" href="https://baijiahao.baidu.com/s?id=1737487464870036618&wfr=spider&for=pc&searchword=%E9%BB%84%E9%94%A6%E6%9A%84" target="_blank" rel="noopener" data-i18n-tip="expTitle3" title="抱起橄榄球一起向前冲" style="--orb:#ffb254">
+              <span class="com-orb__go" aria-hidden="true">↗</span>
+              <span class="com-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="com-orb__name" data-i18n="expMedia3">钱江晚报</span>
+              <span class="com-orb__title" data-i18n="expTitle3">抱起橄榄球一起向前冲</span>
+              <span class="com-orb__role" data-i18n="expRole3">通讯员</span>
+              <span class="com-orb__link"><span data-i18n="expOpenLink">打开链接</span><span class="com-orb__link-arrow">↗</span></span>
+            </a>
+
+            <a class="com-orb com-orb--04 com-orb--article" href="https://www.chinanews.com/cj/2022/08-02/9817827.shtml" target="_blank" rel="noopener" data-i18n-tip="expTitle4" title="伦敦电价暴涨50倍？" style="--orb:#ff9d48">
+              <span class="com-orb__go" aria-hidden="true">↗</span>
+              <span class="com-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="com-orb__name" data-i18n="expMedia4">澎湃新闻</span>
+              <span class="com-orb__title" data-i18n="expTitle4">伦敦电价暴涨50倍？</span>
+              <span class="com-orb__role" data-i18n="expRole4">实习生</span>
+              <span class="com-orb__link"><span data-i18n="expOpenLink">打开链接</span><span class="com-orb__link-arrow">↗</span></span>
+            </a>
+
+            <a class="com-orb com-orb--05 com-orb--article" href="https://cj.sina.com.cn/articles/view/5044281310/12ca99fde02001vqdy" target="_blank" rel="noopener" data-i18n-tip="expTitle5" title="圆桌｜是数字藏品还是数字资产？" style="--orb:#ff8a41">
+              <span class="com-orb__go" aria-hidden="true">↗</span>
+              <span class="com-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="com-orb__name" data-i18n="expMedia4">澎湃新闻</span>
+              <span class="com-orb__title" data-i18n="expTitle5">圆桌｜是数字藏品还是数字资产？</span>
+              <span class="com-orb__role" data-i18n="expRole5">实习生</span>
+              <span class="com-orb__link"><span data-i18n="expOpenLink">打开链接</span><span class="com-orb__link-arrow">↗</span></span>
+            </a>
+
+            <a class="com-orb com-orb--06 com-orb--article" href="https://m.thepaper.cn/newsDetail_forward_19682689" target="_blank" rel="noopener" data-i18n-tip="expTitle6" title="碳访｜学丹麦荷兰骑车减碳？" style="--orb:#f9743b">
+              <span class="com-orb__go" aria-hidden="true">↗</span>
+              <span class="com-orb__type" data-i18n="expTypeArticle">文章</span>
+              <span class="com-orb__name" data-i18n="expMedia4">澎湃新闻</span>
+              <span class="com-orb__title" data-i18n="expTitle6">碳访｜学丹麦荷兰骑车减碳？</span>
+              <span class="com-orb__role" data-i18n="expRole6">实习生</span>
+              <span class="com-orb__link"><span data-i18n="expOpenLink">打开链接</span><span class="com-orb__link-arrow">↗</span></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 播客 -->
+        <div class="exp-group">
+          <div class="exp-group__head">
+            <span class="exp-group__no">02</span>
+            <h3 class="exp-group__title" data-i18n="expGroupPod">播客</h3>
+            <p class="exp-group__sub" data-i18n="expGroupPodSub">我参与录制的声音节目</p>
+          </div>
+          <div class="com-bubbles">
+            <a class="com-orb com-orb--07 com-orb--pod" href="https://www.xiaoyuzhoufm.com/episode/6568515ece2ee31e8fb7797a" target="_blank" rel="noopener" data-i18n-tip="expTitle7" title="#44 桃子：社会学跨保到北大法学" style="--orb:#f05f36">
+              <span class="com-orb__go" aria-hidden="true">↗</span>
+              <span class="com-orb__type" data-i18n="expTypePod">播客</span>
+              <span class="com-orb__name" data-i18n="expMedia5">实习生活</span>
+              <span class="com-orb__title" data-i18n="expTitle7">#44 桃子：社会学跨保到北大法学</span>
+              <span class="com-orb__role" data-i18n="expPod1">主播</span>
+              <span class="com-orb__link"><span data-i18n="expOpenLink">打开链接</span><span class="com-orb__link-arrow">↗</span></span>
+            </a>
+
+            <a class="com-orb com-orb--08 com-orb--pod" href="https://www.xiaoyuzhoufm.com/episode/65a610993b60e1feafed5525" target="_blank" rel="noopener" data-i18n-tip="expTitle8" title="职场心理学教授钱婧：做一个因果自负的成年人" style="--orb:#e84d31">
+              <span class="com-orb__go" aria-hidden="true">↗</span>
+              <span class="com-orb__type" data-i18n="expTypePod">播客</span>
+              <span class="com-orb__name" data-i18n="expMedia5">实习生活</span>
+              <span class="com-orb__title" data-i18n="expTitle8">职场心理学教授钱婧：做一个因果自负的成年人</span>
+              <span class="com-orb__role" data-i18n="expPod2">主播</span>
+              <span class="com-orb__link"><span data-i18n="expOpenLink">打开链接</span><span class="com-orb__link-arrow">↗</span></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 海报 -->
+        <div class="exp-group">
+          <div class="exp-group__head">
+            <span class="exp-group__no">03</span>
+            <h3 class="exp-group__title" data-i18n="expGroupPoster">海报</h3>
+            <p class="exp-group__sub" data-i18n="expGroupPosterSub">我设计的视觉海报 · 点击即可放大查看</p>
+          </div>
+          <div class="com-bubbles">
+            <a class="com-orb com-orb--09 com-orb--poster" href="javascript:void(0)" data-img="images/poster-table-ronde.png" data-i18n-tip="expPoster1Tip" title="Table Ronde — 女性难民与参与女性圆桌海报（UNHCR）" style="--orb:#de3f2d">
+              <span class="com-orb__go" aria-hidden="true">＋</span>
+              <span class="com-orb__type" data-i18n="expTypePoster">海报</span>
+              <span class="com-orb__name" data-i18n="expPoster1">Table Ronde</span>
+              <span class="com-orb__role" data-i18n="expRolePoster">视觉设计</span>
+              <span class="com-orb__link"><span data-i18n="expOpenPoster">查看海报</span></span>
+            </a>
+
+            <a class="com-orb com-orb--10 com-orb--poster" href="javascript:void(0)" data-img="images/poster-world-refugee.png" data-i18n-tip="expPoster2Tip" title="World Refugee Day 2026 — Until Everyone Is Safe（UNHCR 摩洛哥）" style="--orb:#d3342a">
+              <span class="com-orb__go" aria-hidden="true">＋</span>
+              <span class="com-orb__type" data-i18n="expTypePoster">海报</span>
+              <span class="com-orb__name" data-i18n="expPoster2">World Refugee Day</span>
+              <span class="com-orb__role" data-i18n="expRolePoster">视觉设计</span>
+              <span class="com-orb__link"><span data-i18n="expOpenPoster">查看海报</span></span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <div data-layout="footer"></div>
+
+  <!-- 图片查看弹窗（点击海报放大查看） -->
+  <div class="img-modal" hidden>
+    <div class="img-modal__backdrop"></div>
+    <div class="img-modal__box" role="dialog" aria-modal="true">
+      <button class="img-modal__close" type="button" aria-label="关闭">×</button>
+      <img class="img-modal__img" src="" alt="作品海报" />
+    </div>
+  </div>
+
+  <!-- 网页预览弹窗（点击文章/播客泡泡，内嵌预览目标页面） -->
+  <div class="web-modal" id="web-modal" hidden>
+    <div class="web-modal__backdrop" data-web-close></div>
+    <div class="web-modal__box" role="dialog" aria-modal="true" aria-label="网页预览">
+      <div class="web-modal__toolbar">
+        <div class="web-modal__meta">
+          <span class="web-modal__source" id="web-source"></span>
+          <span class="web-modal__title" id="web-title"></span>
+        </div>
+        <div class="web-modal__actions">
+          <a class="web-modal__open" id="web-open" href="#" target="_blank" rel="noopener">
+            <span data-i18n="webOpenInNew">在新窗口打开</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button class="web-modal__close" type="button" data-web-close aria-label="关闭">×</button>
+        </div>
+      </div>
+      <div class="web-modal__stage">
+        <div class="web-modal__loading" id="web-loading">
+          <span class="web-modal__spinner"></span>
+          <span class="web-modal__loading-text" data-i18n="webLoading">页面加载中…</span>
+          <span class="web-modal__fail" id="web-fail" data-i18n="webFail">加载较慢？可点击右上角「在新窗口打开」</span>
+        </div>
+        <iframe class="web-modal__frame" id="web-frame" src="about:blank" title="网页预览"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="common/layout.js?v=6"></script>
+  <script src="music.js?v=6"></script>
+  <script src="footer-reveal.js?v=2"></script>
+  <script src="image-modal.js?v=1"></script>
+  <script>
+    /* 泡泡错落入场动画 */
+    (function () {
+      var orbs = document.querySelectorAll('.com-orb');
+      if (!orbs.length) return;
+      if (!('IntersectionObserver' in window)) {
+        orbs.forEach(function (o) { o.classList.add('is-visible'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var el = entry.target;
+          var idx = Array.prototype.indexOf.call(el.parentElement.children, el);
+          el.style.animationDelay = (idx * 70) + 'ms';
+          el.classList.add('is-visible');
+          io.unobserve(el);
+        });
+      }, { threshold: 0.12 });
+      orbs.forEach(function (o) { io.observe(o); });
+    })();
+
+    /* 网页内嵌预览：点击文章/播客泡泡 → 在当前页弹窗内 iframe 预览目标链接 */
+    (function () {
+      var modal = document.getElementById('web-modal');
+      if (!modal) return;
+      var frame = document.getElementById('web-frame');
+      var sourceEl = document.getElementById('web-source');
+      var titleEl = document.getElementById('web-title');
+      var openBtn = document.getElementById('web-open');
+      var loading = document.getElementById('web-loading');
+      var failEl = document.getElementById('web-fail');
+      var loaded = false;
+      var timer = null;
+
+      function lockScroll(lock) {
+        document.body.style.overflow = lock ? 'hidden' : '';
+        if (lock) {
+          document.body.classList.add('cursor-hidden');
+          document.body.classList.remove('has-cursor');
+        } else {
+          document.body.classList.remove('cursor-hidden');
+          document.body.classList.add('has-cursor');
+        }
+      }
+
+      function openPreview(orb) {
+        var href = orb.getAttribute('href');
+        var nameEl = orb.querySelector('.com-orb__name');
+        sourceEl.textContent = nameEl ? nameEl.textContent : '';
+        titleEl.textContent = orb.getAttribute('title') || '';
+        openBtn.setAttribute('href', href);
+        loaded = false;
+        loading.classList.remove('is-hide');
+        failEl.classList.remove('is-show');
+        clearTimeout(timer);
+        frame.removeAttribute('src'); // 先清空，确保重新打开时重新加载
+        modal.hidden = false;
+        lockScroll(true);
+        frame.setAttribute('src', href);
+        timer = setTimeout(function () {
+          if (!loaded) failEl.classList.add('is-show');
+        }, 9000);
+      }
+
+      function closePreview() {
+        if (modal.hidden) return;
+        modal.hidden = true;
+        frame.removeAttribute('src');
+        clearTimeout(timer);
+        lockScroll(false);
+      }
+
+      frame.addEventListener('load', function () {
+        loaded = true;
+        loading.classList.add('is-hide');
+        failEl.classList.remove('is-show');
+        clearTimeout(timer);
+      });
+
+      document.querySelectorAll('.com-orb--article, .com-orb--pod').forEach(function (orb) {
+        orb.addEventListener('click', function (e) {
+          // 修饰键/新窗口手势时保留原生跳转
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          openPreview(orb);
+        });
+      });
+
+      modal.querySelectorAll('[data-web-close]').forEach(function (el) {
+        el.addEventListener('click', closePreview);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) closePreview();
+      });
+    })();
+  </script>
+
+  <!-- 语言切换：ab-stage-zh/en 类由 i18n.js 的 applyLang 统一驱动（见 i18n.js） -->
+  <script>
+  (function initExpLang() {
+    var stage = document.getElementById('expStage');
+    if (!stage) return;
+    // 首帧同步语言状态（i18n.js 的 applyLang 会随后统一切换）
+    var cur = 'zh';
+    try {
+      cur = localStorage.getItem('portfolio-lang') || 'zh';
+    } catch (e) {}
+    cur = cur === 'en' ? 'en' : 'zh';
+    stage.classList.toggle('ab-stage-zh', cur === 'zh');
+    stage.classList.toggle('ab-stage-en', cur === 'en');
+  })();
+  </script>
+
+  <!-- 彩色光晕背景驱动（与首页、关于我一致） -->
+  <script>
+  (function initCommGlow() {
+    var blobs = document.querySelectorAll('.glow-blob');
+    if (!blobs.length) return;
+    var items = [];
+    blobs.forEach(function (b, i) {
+      var rw = b.offsetWidth, rh = b.offsetHeight;
+      items.push({
+        el: b, w: rw, h: rh,
+        x: rw / 2 + (window.innerWidth - rw) * (0.1 + i * (0.8 / (blobs.length - 1))),
+        y: rh / 2 + (window.innerHeight - rh) * (0.12 + ((i * 0.37) % 0.75)),
+        vx: (Math.random() * 2 - 1) * 150,
+        vy: (Math.random() * 2 - 1) * 150
+      });
+    });
+    function tick() {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      items.forEach(function (it) {
+        it.x += it.vx * 0.016;
+        it.y += it.vy * 0.016;
+        var halfW = it.w / 2, halfH = it.h / 2;
+        if (it.x < halfW) { it.x = halfW; it.vx = Math.abs(it.vx); }
+        if (it.x > vw - halfW) { it.x = vw - halfW; it.vx = -Math.abs(it.vx); }
+        if (it.y < halfH) { it.y = halfH; it.vy = Math.abs(it.vy); }
+        if (it.y > vh - halfH) { it.y = vh - halfH; it.vy = -Math.abs(it.vy); }
+      });
+      for (var i = 0; i < items.length; i++) {
+        for (var j = i + 1; j < items.length; j++) {
+          var a = items[i], b = items[j];
+          var dx = b.x - a.x, dy = b.y - a.y;
+          var minDist = (a.w + b.w) / 2 * 0.8;
+          var dist = Math.hypot(dx, dy);
+          if (dist < minDist && dist > 0) {
+            var nx = dx / dist, ny = dy / dist;
+            var vAn = a.vx * nx + a.vy * ny;
+            var vBn = b.vx * nx + b.vy * ny;
+            a.vx += (vBn - vAn) * nx;
+            a.vy += (vBn - vAn) * ny;
+            b.vx += (vAn - vBn) * nx;
+            b.vy += (vAn - vBn) * ny;
+            var overlap = (minDist - dist) / 2;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            b.x += nx * overlap; b.y += ny * overlap;
+          }
+        }
+      }
+      items.forEach(function (it) {
+        it.el.style.transform = 'translate(' + (it.x - it.w / 2) + 'px,' + (it.y - it.h / 2) + 'px)';
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
+  

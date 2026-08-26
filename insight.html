@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Goldie - 洞察现场 / On-Site Insight" />
+  <script src="common/mobile-fit.js?v=5"></script>
+  <title>Goldie · 洞察现场</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Caveat:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- 预加载手写字体：避免字体加载完后的“先旧后新”跳变卡顿 -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/english-handwriting.woff2?v=20" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/chinese-handwriting.woff2?v=20" />
+  <link rel="stylesheet" href="style.css?v=291" />
+
+  <style>
+    /* ============================================================
+       洞察现场 · 详情页（与 About 页风格统一：档案/杂志/光晕/手写体）
+       ============================================================ */
+    :root {
+      --ab-bg: #ffffff;
+      --ab-ink: #0b0b0d;
+      --ab-dim: #6a6a70;
+      --ab-line: rgba(11, 11, 13, 0.14);
+      --ab-yellow: #ffde59;
+      --ab-orange: #ff5a1f;
+    }
+
+    .insight-stage {
+      position: relative;
+      max-width: 1080px;          /* 与 Communication 页文本栏统一（1080 - 2×28 = 1024px） */
+      margin: 0 auto;
+      padding: 96px 28px 40px;
+      color: var(--ab-ink);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    /* 左侧档案编号装饰：GOLDIE.EXE │ 002（fixed 在视口左侧，不覆盖内容） */
+    .ab-entry__file {
+      position: fixed;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .ab-entry__file-name {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.32em;
+      writing-mode: vertical-rl;
+      color: var(--ab-ink);
+    }
+    .ab-entry__file-line {
+      width: 1px;
+      height: 64px;
+      background: var(--ab-ink);
+      opacity: 0.55;
+    }
+    .ab-entry__file-no {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--ab-ink);
+      opacity: 0.75;
+    }
+
+    /* 头部 */
+    .insight-head { margin-bottom: 48px; }
+    .insight-eyebrow {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.34em;
+      color: var(--ab-dim);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .insight-title {
+      font-family: "PingFang SC", sans-serif;
+      font-weight: 500;
+      font-size: clamp(36px, 6vw, 60px);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      margin-bottom: 18px;
+      white-space: pre-line; /* 让标题中的 \n 换行生效 */
+    }
+    /* 标题：中文模式用中文手写体，英文模式用首页同款英语手写体 */
+    .ab-stage-zh .insight-title {
+      font-family: "ChineseHandwriting", "PingFang SC", cursive;
+    }
+    .ab-stage-en .insight-title {
+      font-family: "EnglishHandwriting", "Caveat", cursive; /* 与首页英文手写体一致 */
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    .insight-head-sub {
+      font-size: 19px;
+      line-height: 1.7;
+      color: var(--ab-ink);
+      border-left: 2px solid var(--ab-yellow);
+      padding-left: 18px;
+    }
+    /* 中文副标不换行（保持一行），英文可换行 */
+    .ab-stage-zh .insight-head-sub {
+      white-space: nowrap;
+      overflow: visible;
+    }
+    .ab-stage-en .insight-head-sub {
+      white-space: pre-line; /* 手动分行，固定换行位置避免跳动 */
+    }
+    .insight-intro {
+      font-size: 16px;
+      line-height: 1.9;
+      color: var(--ab-ink);
+      max-width: 66ch;
+      margin-bottom: 64px;
+    }
+
+    /* 三大田野项目：错落杂志网格（与 About 页一致） */
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 48px;
+      align-items: start;
+    }
+    .ab-stage-zh .insight-grid { gap: 28px 40px; }
+    .ab-stage-en .insight-grid { gap: 36px 52px; }
+
+    .insight-card {
+      position: relative;
+      padding-top: 28px;
+      border-top: 1.5px solid var(--ab-ink);
+    }
+    .insight-card__mark {
+      position: absolute;
+      top: 0.5em;
+      left: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      color: var(--ab-orange);
+      background: transparent;
+      padding: 0 8px 0 0;
+    }
+    .insight-card__title {
+      font-family: "Space Grotesk", "PingFang SC", sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      line-height: 1.3;
+      margin: 0 0 6px;
+    }
+    .insight-card__tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--ab-dim);
+      margin: 0 0 14px;
+    }
+    .insight-card__body {
+      font-size: 15px;
+      line-height: 1.9;
+      color: var(--ab-ink);
+      margin: 0;
+    }
+
+    .insight-card--01 { grid-column: 1; grid-row: 1; position: relative; }
+    .insight-card--02 { grid-column: 2; grid-row: 1; }
+    .insight-card--03 { grid-column: 1 / -1; grid-row: 2; margin-top: 28px; }
+
+    /* 卡片内照片画廊：紧凑网格，对应每段经历 */
+    .insight-photos {
+      display: grid;
+      gap: 8px;
+      margin-top: 20px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .insight-photos--3 { grid-template-columns: repeat(3, 1fr); }
+    .insight-photos--5 { grid-template-columns: repeat(5, 1fr); }
+    .insight-photos img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease, filter 0.4s ease;
+    }
+    .insight-photos img:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+
+    /* 方法 */
+    .insight-method {
+      margin-top: 72px;
+      padding: 34px 0 0 28px;
+      border-left: 3px solid var(--ab-yellow);
+      max-width: 40em;
+    }
+    .insight-method h3 {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: var(--ab-dim);
+      text-transform: uppercase;
+      margin: 0 0 14px;
+    }
+    .insight-method p {
+      font-size: 17px;
+      line-height: 1.9;
+      color: var(--ab-ink);
+      margin: 0;
+    }
+
+    /* 田野笔记拼贴 */
+    .insight-collage {
+      margin-top: 72px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      align-items: end;
+    }
+    .insight-collage figure {
+      margin: 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      border: 1.5px solid var(--ab-line);
+      background: #fff;
+    }
+    .insight-collage figure img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(0.2);
+      transition: transform 0.4s ease;
+    }
+    .insight-collage figure:hover img { transform: scale(1.05); }
+    .insight-collage figcaption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: rgba(11, 11, 13, 0.55);
+      padding: 6px 8px;
+    }
+    .insight-collage__head {
+      grid-column: 1 / -1;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--ab-dim);
+      text-transform: uppercase;
+      margin-bottom: -4px;
+    }
+
+    /* 底部进入间距（footprint 后保持紧凑，让弧底贴近页面底部） */
+    .insight-end { height: 0; }
+
+    /* ============================================================
+       个人足迹 · 巨大半圆人生轨迹
+       ============================================================ */
+    .footprint {
+      position: relative;
+      width: 100vw;                  /* 全屏宽：突破父级 max-width */
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      /* 高度自适应弧：弧顶间隔(220px) + 弧半径(≤560px) = 圆心正好落在容器底部，
+         下半圆被 overflow:hidden 裁掉，只露出上半圆拱形；
+         弧顶与上方文字的距离保持恒定 220px */
+      height: calc(220px + min(34vw, 560px));
+      min-height: 460px;
+      margin-top: 0;
+      margin-bottom: -40px;          /* 让页脚上移，弧底紧贴页脚顶部的分割线 */
+      overflow: hidden;              /* 下半圆（弧心以下）由本区裁切，只露出半圆 */
+      background: transparent;       /* 透明，透出底层彩色光晕 */
+    }
+    /* 中央轻微光晕（黄 + 粉 + 蓝，极淡） */
+    .footprint__glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(60vw 40vh at 50% 42%,
+          rgba(255, 222, 89, 0.10) 0%, transparent 70%),
+        radial-gradient(30vw 30vh at 8% 80%,
+          rgba(255, 182, 193, 0.08) 0%, transparent 70%),
+        radial-gradient(30vw 30vh at 92% 72%,
+          rgba(174, 208, 255, 0.08) 0%, transparent 70%);
+    }
+    /* 巨大半圆轨道（SVG），弧心（直径线）对齐容器底部，下半圆由容器裁切 */
+    .footprint__arc {
+      position: absolute;
+      left: 50%;
+      top: 220px;                    /* 弧顶与上方文字的恒定间距 */
+      width: min(68vw, 1120px);      /* 弧直径：随屏宽但设上限，超大屏不至于过大 */
+      height: min(68vw, 1120px);
+      transform: translateX(-50%);
+      z-index: 0;
+    }
+    .footprint__arc-line {
+      fill: none;
+      stroke: rgba(11, 11, 13, 0.42);
+      stroke-width: 1px;
+    }
+    .footprint__arc-dash {
+      fill: none;
+      stroke: rgba(11, 11, 13, 0.22);
+      stroke-width: 1px;
+      stroke-dasharray: 2 8;
+    }
+    /* 照片容器（弧上定位由 JS 计算） */
+    .footprint__photo {
+      position: absolute;
+      z-index: 2;
+      width: var(--pw, 190px);
+      height: var(--ph, 220px);
+      transform: rotate(var(--rot, 0deg)) translate(var(--off, 0px), var(--offy, 0px));
+      opacity: 0;
+      transition:
+        opacity 0.6s ease,
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        scale 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.5s ease;
+    }
+    /* 正中间（弧线最高点）的照片：自动放大突出 */
+    .footprint__photo.is-center {
+      scale: 1.4;
+      z-index: 8;
+    }
+    .footprint__photo.is-center .footprint__card {
+      box-shadow: 0 18px 38px rgba(11, 11, 13, 0.20), 0 5px 12px rgba(11, 11, 13, 0.09);
+    }
+    .footprint__photo.is-in { opacity: 1; }
+    /* 照片卡片（Polaroid 感） */
+    .footprint__card {
+      width: 100%; height: 100%;
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(11, 11, 13, 0.12), 0 2px 6px rgba(11, 11, 13, 0.06);
+      border: 4px solid #fff;
+    }
+    .footprint__card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    /* 配文：半透明黑色信息条 */
+    .footprint__cap {
+      position: absolute;
+      left: 10px; right: 10px; bottom: 10px;
+      font-family: "JetBrains Mono", "PingFang SC", sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      color: #fff;
+      background: rgba(11, 11, 13, 0.55);
+      border-radius: 6px;
+      padding: 3px 6px;
+      text-align: center;
+      line-height: 1.25;
+      pointer-events: none;
+    }
+    /* 悬停：轻微放大 + 上浮 + 转正 */
+    .footprint__photo:hover {
+      z-index: 10;
+    }
+    .footprint__photo:hover .footprint__card {
+      box-shadow: 0 22px 44px rgba(11, 11, 13, 0.22), 0 6px 14px rgba(11, 11, 13, 0.10);
+    }
+    .footprint__photo:hover {
+      transform: rotate(0deg) translateY(-14px) scale(1.35);
+    }
+    /* 轨道节点（小圆点） */
+    .footprint__node {
+      position: absolute;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      z-index: 1;
+      background: #0b0b0d;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .footprint__node.is-in { opacity: 1; }
+    .footprint__node--y { background: var(--ab-yellow); }
+    .footprint__node--pink { background: #f5c2cd; }
+    .footprint__node--green { background: #cfe6c4; }
+    /* 节点手写注释 */
+    .footprint__nodetext {
+      position: absolute;
+      z-index: 1;
+      font-family: "EnglishHandwriting", "Caveat", cursive;
+      font-size: 15px;
+      color: var(--ab-dim);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.6s ease 0.3s;
+    }
+    .footprint__nodetext.is-in { opacity: 1; }
+    /* 中央内容区 */
+    .footprint__center {
+      position: absolute;
+      left: 50%;
+      top: 74%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.6s;
+    }
+    .footprint__center.is-in { opacity: 1; }
+    /* 旋转提示：固定在弧顶上方 48px */
+    .footprint__hint {
+      position: absolute;
+      left: 50%;
+      top: calc(220px - 48px);
+      transform: translateX(-50%);
+      z-index: 5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--ab-dim);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.6s;
+      pointer-events: none;
+    }
+    .footprint__hint.is-in { opacity: 1; }
+    .footprint__title {
+      font-family: "ChineseHandwriting", "PingFang SC", cursive;
+      font-size: clamp(34px, 6vw, 60px);
+      font-weight: 700;
+      color: var(--ab-ink);
+      margin: 0 0 6px;
+    }
+    /* 黄色手绘下划线 */
+    .footprint__title {
+      position: relative;
+      display: inline-block;
+    }
+    .footprint__title::after {
+      content: "";
+      position: absolute;
+      left: -4%; right: -4%;
+      bottom: -6px;
+      height: 10px;
+      background:
+        repeating-linear-gradient(90deg,
+          rgba(255, 222, 89, 0.9) 0 18px,
+          transparent 18px 26px);
+      border-radius: 50%;
+      transform: rotate(-1deg);
+      opacity: 0.85;
+    }
+    /* 标题左侧小星星 */
+    .footprint__title::before {
+      content: "✦";
+      position: absolute;
+      left: -1.1em;
+      top: -0.25em;
+      font-size: 0.5em;
+      color: var(--ab-yellow);
+      text-shadow: 0 1px 2px rgba(11, 11, 13, 0.15);
+      transform: rotate(-12deg);
+    }
+    .footprint__sub {
+      font-size: clamp(14px, 1.6vw, 17px);
+      line-height: 1.6;
+      color: var(--ab-ink);
+      margin: 14px 0 4px;
+      opacity: 0.9;
+      white-space: pre-line; /* 支持 i18n 文本中的 \n 分行 */
+    }
+    .footprint__keep {
+      display: block;
+      font-family: "EnglishHandwriting", "Caveat", cursive;
+      font-size: clamp(22px, 3vw, 30px);
+      color: var(--ab-orange);
+      margin-top: 4px;
+    }
+    /* 使用方法提示 */
+    .footprint__usage {
+      font-family: "JetBrains Mono", "PingFang SC", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ab-dim);
+      margin-top: 10px;
+      opacity: 0.85;
+    }
+    /* 手绘 doodle */
+    .footprint__doodle {
+      position: absolute;
+      z-index: 3;
+      font-size: 22px;
+      color: rgba(11, 11, 13, 0.5);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+    .footprint__doodle.is-in { opacity: 1; }
+    /* 标题旁 doodle 点缀（常显） */
+    .fp-doodle-star {
+      position: absolute;
+      left: -0.2em;
+      top: 0.55em;
+      font-size: 20px;
+      color: var(--ab-yellow);
+      opacity: 1;
+      transform: rotate(-14deg);
+      text-shadow: 0 1px 2px rgba(11, 11, 13, 0.14);
+    }
+    .fp-doodle-dot {
+      position: absolute;
+      right: 2.5em;
+      top: -0.3em;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #f5c2cd;
+      opacity: 1;
+    }
+    .fp-doodle-arrow {
+      position: absolute;
+      left: 4.6em;
+      top: -0.9em;
+      font-size: 15px;
+      color: rgba(11, 11, 13, 0.45);
+      opacity: 1;
+      transform: rotate(20deg);
+    }
+    /* 隐私说明 */
+    .footprint__note {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 5;
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--ab-dim);
+      white-space: nowrap;
+    }
+    /* 语言切换：英文副标 */
+    .ab-stage-en .footprint__title { font-family: "EnglishHandwriting", "Caveat", cursive; }
+    /* 英文版：拖拽提示句整体上移 15px */
+    .ab-stage-en .footprint__hint {
+      top: calc(220px - 63px);
+    }
+    /* 英文版：圆盘操作提示上移 15px */
+    .ab-stage-en .footprint__usage {
+      margin-top: -5px;
+    }
+    /* 英文版：隐私说明再下移 15px */
+    .ab-stage-en .footprint__note {
+      bottom: 3px;
+    }
+  </style>
+  <script src="i18n.js?v=20260916"></script>
+</head>
+<body class="has-cursor">
+  <!-- 彩色光晕背景（与全站一致） -->
+  <div class="glow-bg" aria-hidden="true">
+    <div class="glow-blob glow-blob--1"></div>
+    <div class="glow-blob glow-blob--2"></div>
+    <div class="glow-blob glow-blob--3"></div>
+    <div class="glow-blob glow-blob--4"></div>
+    <div class="glow-blob glow-blob--5"></div>
+    <div class="glow-blob glow-blob--6"></div>
+  </div>
+
+  <!-- 公共导航占位（由 common/layout.js 注入） -->
+  <div data-layout="header"></div>
+
+  <main>
+    <section class="insight-stage ab-stage-zh" id="insightStage">
+      <!-- 左侧档案编号装饰 -->
+      <div class="ab-entry__file">
+        <span class="ab-entry__file-name">GOLDIE.EXE</span>
+        <span class="ab-entry__file-line"></span>
+        <span class="ab-entry__file-no">002</span>
+      </div>
+
+      <!-- 头部 -->
+      <header class="insight-head">
+        <span class="insight-eyebrow" data-i18n="insightEyebrow">INSIGHT — 002 / 洞察现场</span>
+        <h2 class="insight-title" data-i18n="insightHeadTitle">去实地，做观察，理解人</h2>
+        <p class="insight-head-sub" data-i18n="insightHeadSub">我相信好内容始于真实。深入接触具体的人，是理解人最笨也最诚实的办法。</p>
+      </header>
+
+      <p class="insight-intro" data-i18n="insightIntro">在文创市集中感受手工艺者生态，在联合国难民署一线与难民交流——这些现场经历塑造了我对「内容如何被理解、如何被传播」的思考。</p>
+
+      <!-- 三大田野项目（错落杂志网格） -->
+      <div class="insight-grid">
+        <div class="insight-card insight-card--01">
+          <span class="insight-card__mark" data-i18n="insightP1No">01</span>
+          <h3 class="insight-card__title" data-i18n="insightP1Title">摩洛哥 · 联合国难民署</h3>
+          <p class="insight-card__tag" data-i18n="insightP1Tag">📍Rabat, Morocco · 2026.02–2026.06</p>
+          <p class="insight-card__body" data-i18n="insightP1Body">我在联合国难民署驻摩洛哥办公室传播部实习，负责国际妇女节、使馆活动等活动的视觉物料，包括现场拍照、做海报、做社交媒体图和宣传册；也参与「世界难民日」这类大型活动的策划，平时写新闻月报。那是我第一次近距离接触难民群体，对传播工作也有了更具体的理解。</p>
+        </div>
+
+        <div class="insight-card insight-card--02">
+          <span class="insight-card__mark" data-i18n="insightP2No">02</span>
+          <h3 class="insight-card__title" data-i18n="insightP2Title">景德镇与台北 · 文创市集田野</h3>
+          <p class="insight-card__tag" data-i18n="insightP2Tag">📍Jingdezhen &amp; Taipei · 2025.08–2025.12</p>
+          <p class="insight-card__body" data-i18n="insightP2Body">我硕士期间赴台大做文学人类学交换，毕业论文以景德镇和台北两地的文创市集为对象，对比它们的传播方式，也观察两地手工艺者的生存状态。为此我做了不少实地走访，跟摊主和手工艺人聊天，收集案例和影像资料，也留意他们的经营方式和如何被更多人看见。</p>
+        </div>
+
+        </div>
+    
+      <!-- 个人足迹 · 巨大半圆人生轨迹 -->
+      <section class="footprint" id="footprint" aria-label="我的足迹 / Journey">
+        <!-- 背景光晕 -->
+        <div class="footprint__glow" aria-hidden="true"></div>
+
+        <!-- 巨大半圆轨道（仅上半圆） -->
+        <svg class="footprint__arc" viewBox="0 0 800 800" aria-hidden="true">
+          <path class="footprint__arc-line" d="M 0 400 A 400 400 0 0 1 800 400" />
+          <path class="footprint__arc-dash" d="M 60 400 A 340 340 0 0 1 740 400" />
+        </svg>
+
+        <!-- 旋转提示 -->
+        <span class="footprint__hint" data-i18n="footprintHint">← 拖动旋转 →</span>
+
+        <!-- 中央内容区 -->
+        <div class="footprint__center">
+          <!-- 标题旁 doodle 点缀 -->
+          <span class="footprint__doodle fp-doodle-star" aria-hidden="true">✦</span>
+          <span class="footprint__doodle fp-doodle-dot" aria-hidden="true"></span>
+          <span class="footprint__doodle fp-doodle-arrow" aria-hidden="true">↗</span>
+          <h2 class="footprint__title" data-i18n="footprintTitle">我的足迹</h2>
+          <p class="footprint__sub" data-i18n="footprintSub">去不同的地方，看不同的人，<br />听他们的故事，也找到自己的方向。</p>
+          <span class="footprint__keep" data-i18n="footprintKeep">Keep exploring.</span>
+          <p class="footprint__usage" data-i18n="footprintUsage">拖动或滚动滚轮旋转圆盘</p>
+        </div>
+
+        <!-- 照片：沿半圆弧排列（位置/偏移/旋转/尺寸由 JS 计算） -->
+        <div class="footprint__photo" data-i="0" data-rot="-3" data-size="s"><div class="footprint__card"><img src="images/insight-morocco-1.jpg" alt="Morocco · UNHCR" /></div><span class="footprint__cap" data-i18n="disk1">摩洛哥 · 生活碎片</span></div>
+        <div class="footprint__photo" data-i="1" data-rot="2" data-size="m"><div class="footprint__card"><img src="images/insight-morocco-2.jpg" alt="Morocco · heritage" /></div><span class="footprint__cap" data-i18n="disk2">摩洛哥 · 生活碎片</span></div>
+        <div class="footprint__photo" data-i="2" data-rot="-2" data-size="l"><div class="footprint__card"><img src="images/insight-morocco-3.jpg" alt="Morocco · local meal" /></div><span class="footprint__cap" data-i18n="disk3">摩洛哥 · 生活碎片</span></div>
+        <div class="footprint__photo" data-i="3" data-rot="1" data-size="m"><div class="footprint__card"><img src="images/field-note-3.jpg" alt="Morocco · UNHCR" /></div><span class="footprint__cap" data-i18n="disk4">摩洛哥 · 难民署</span></div>
+        <div class="footprint__photo" data-i="4" data-rot="-1" data-size="s"><div class="footprint__card"><img src="images/field-note-4.jpg" alt="Morocco · workshop" /></div><span class="footprint__cap" data-i18n="disk5">摩洛哥 · 手工坊</span></div>
+        <div class="footprint__photo" data-i="5" data-rot="3" data-size="m"><div class="footprint__card"><img src="images/field-note-5.jpg" alt="Morocco · UNHCR" /></div><span class="footprint__cap" data-i18n="disk6">摩洛哥 · 难民署</span></div>
+        <div class="footprint__photo" data-i="6" data-rot="-2" data-size="l"><div class="footprint__card"><img src="images/insight-taiwan-1.jpg" alt="Tainan · coast" /></div><span class="footprint__cap" data-i18n="disk7">台南 · 海岸</span></div>
+        <div class="footprint__photo" data-i="7" data-rot="2" data-size="m"><div class="footprint__card"><img src="images/insight-taiwan-art.jpg" alt="Taipei · art & calligraphy" /></div><span class="footprint__cap" data-i18n="disk8">台北 · 书画展</span></div>
+        <div class="footprint__photo" data-i="8" data-rot="-3" data-size="l"><div class="footprint__card"><img src="images/insight-taiwan-2.jpg" alt="NTU" /></div><span class="footprint__cap" data-i18n="disk9">台湾大学</span></div>
+        <div class="footprint__photo" data-i="9" data-rot="1" data-size="s"><div class="footprint__card"><img src="images/field-note-1.jpg" alt="NTU · forest therapy" /></div><span class="footprint__cap" data-i18n="disk10">台大 · 森林疗愈课</span></div>
+        <div class="footprint__photo" data-i="10" data-rot="2" data-size="m"><div class="footprint__card"><img src="images/insight-jingdezhen-1.jpg" alt="Jingdezhen · Taoxichuan chimney" /></div><span class="footprint__cap" data-i18n="disk11">景德镇 · 陶溪川</span></div>
+        <div class="footprint__photo" data-i="11" data-rot="-2" data-size="l"><div class="footprint__card"><img src="images/insight-jingdezhen-2.jpg" alt="Jingdezhen · Taoxichuan hall" /></div><span class="footprint__cap" data-i18n="disk12">景德镇 · 陶溪川</span></div>
+        <div class="footprint__photo" data-i="12" data-rot="3" data-size="m"><div class="footprint__card"><img src="images/field-note-2.jpg" alt="Jingdezhen · market" /></div><span class="footprint__cap" data-i18n="disk13">景德镇 · 市集</span></div>
+
+        <!-- 隐私说明 -->
+        <p class="footprint__note" data-i18n="semiDiskNote">出于对他人隐私的尊重，这里只放不涉及个人私密信息的影像。</p>
+      </section>
+
+    </section>
+  </main>
+
+  <div class="insight-end"></div>
+
+  <!-- 公共页脚占位（由 common/layout.js 注入） -->
+  <div data-layout="footer"></div>
+
+  <script src="common/layout.js?v=6"></script>
+  <script src="music.js?v=6"></script>
+  <script src="footer-reveal.js?v=4"></script>
+
+  <!-- 彩色光晕背景驱动（与全站一致） -->
+  <script>
+  (function initInsightGlow() {
+    var blobs = document.querySelectorAll('.glow-blob');
+    if (!blobs.length) return;
+    var items = [];
+    blobs.forEach(function (b, i) {
+      var rw = b.offsetWidth, rh = b.offsetHeight;
+      items.push({
+        el: b, w: rw, h: rh,
+        x: rw / 2 + (window.innerWidth - rw) * (0.1 + i * (0.8 / (blobs.length - 1))),
+        y: rh / 2 + (window.innerHeight - rh) * (0.12 + ((i * 0.37) % 0.75)),
+        vx: (Math.random() * 2 - 1) * 150,
+        vy: (Math.random() * 2 - 1) * 150
+      });
+    });
+    var frame = 0;
+    function tick() {
+      frame++;
+      // 触屏：每 3 帧移动一次，降低等比缩放大页面的合成压力，缓解卡顿闪烁
+      if (document.documentElement.classList.contains('touch') && frame % 3 !== 0) {
+        requestAnimationFrame(tick);
+        return;
+      }
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var dt = document.documentElement.classList.contains('touch') ? 0.048 : 0.016;
+      items.forEach(function (it) {
+        it.x += it.vx * dt;
+        it.y += it.vy * dt;
+        var halfW = it.w / 2, halfH = it.h / 2;
+        if (it.x < halfW) { it.x = halfW; it.vx = Math.abs(it.vx); }
+        if (it.x > vw - halfW) { it.x = vw - halfW; it.vx = -Math.abs(it.vx); }
+        if (it.y < halfH) { it.y = halfH; it.vy = Math.abs(it.vy); }
+        if (it.y > vh - halfH) { it.y = vh - halfH; it.vy = -Math.abs(it.vy); }
+      });
+      for (var i = 0; i < items.length; i++) {
+        for (var j = i + 1; j < items.length; j++) {
+          var a = items[i], b = items[j];
+          var dx = b.x - a.x, dy = b.y - a.y;
+          var minDist = (a.w + b.w) / 2 * 0.8;
+          var dist = Math.hypot(dx, dy);
+          if (dist < minDist && dist > 0) {
+            var nx = dx / dist, ny = dy / dist;
+            var vAn = a.vx * nx + a.vy * ny;
+            var vBn = b.vx * nx + b.vy * ny;
+            a.vx += (vBn - vAn) * nx;
+            a.vy += (vBn - vAn) * ny;
+            b.vx += (vAn - vBn) * nx;
+            b.vy += (vAn - vBn) * ny;
+            var overlap = (minDist - dist) / 2;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            b.x += nx * overlap; b.y += ny * overlap;
+          }
+        }
+      }
+      items.forEach(function (it) {
+        it.el.style.transform = 'translate(' + (it.x - it.w / 2) + 'px,' + (it.y - it.h / 2) + 'px)';
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+  </script>
+
+  <!-- 语言切换：首帧同步 ab-stage-zh/en（i18n.js 的 applyLang 负责之后统一驱动切换） -->
+  <script>
+  (function initInsightLang() {
+    var stage = document.getElementById('insightStage');
+    if (!stage) return;
+    var cur = 'zh';
+    try {
+      cur = localStorage.getItem('portfolio-lang') || 'zh';
+    } catch (e) {}
+    cur = cur === 'en' ? 'en' : 'zh';
+    stage.classList.toggle('ab-stage-zh', cur === 'zh');
+    stage.classList.toggle('ab-stage-en', cur === 'en');
+  })();
+  </script>
+
+  <!-- 个人足迹 · 半圆人生轨迹（循环拖拽旋转 + 入场动画） -->
+  <script>
+  (function footprintInit() {
+    var fp = document.getElementById('footprint');
+    if (!fp) return;
+    var center = fp.querySelector('.footprint__center');
+
+    // 把基础照片复制一份（重复两遍），实现循环时照片可重复
+    var basePhotos = Array.prototype.slice.call(fp.querySelectorAll('.footprint__photo'));
+    if (!basePhotos.length) return;
+    var repeat = parseInt(fp.getAttribute('data-repeat') || '2', 10) || 2;
+    for (var ci = 1; ci < repeat; ci++) {
+      basePhotos.forEach(function (p) {
+        fp.appendChild(p.cloneNode(true));
+      });
+    }
+    var photos = Array.prototype.slice.call(fp.querySelectorAll('.footprint__photo'));
+    var n = photos.length;
+
+    function rad(d) { return d * Math.PI / 180; }
+
+    var cx, cy, R;
+    var isTouch = document.documentElement.classList.contains('touch');
+  var SIZES = isTouch ? {
+      s: { w: 120, h: 140 },
+      m: { w: 136, h: 156 },
+      l: { w: 152, h: 172 }
+    } : {
+      s: { w: 150, h: 175 },
+      m: { w: 170, h: 195 },
+      l: { w: 190, h: 215 }
+    };
+    var OFF = [12, -20, 15, -12, 22, -16, 10, -24, 18, -14, 16, -20, 12];
+
+    // 每张照片的基准角度：均匀分布整个圆（0°~360°）
+    var baseAng = [];
+    for (var bi = 0; bi < n; bi++) baseAng.push((360 * bi) / n);
+
+    // 初始偏移 rotation=180：让 baseAng[0]（摩洛哥1）落在最左端（180°），
+    // 摩洛哥（0-5）→ 台北（6-9）→ 景德镇（10-12）沿弧线从左到右排布
+    var rotation = 180;
+
+    function layout() {
+      var vw = window.innerWidth;
+      // 与 CSS 保持一致的几何：
+      //   弧顶间隔固定 GAP=220px；弧半径 R = min(34vw, 560px)（直径 ≤1120px）
+      //   容器高度 = GAP + R，故弧心 y（相对容器顶）= GAP + R = 容器底部，
+      //   下半圆（py > cy）超出容器被 overflow:hidden 裁掉，只露出半圆拱形
+      cx = vw * 0.50;
+      // 触屏：半径/照片都缩小，整体更居中，避免贴右边缘被挡
+      R = document.documentElement.classList.contains('touch')
+        ? Math.min(vw * 0.26, 360)
+        : Math.min(vw * 0.34, 560);
+      cy = 220 + R;
+    }
+
+    function norm360(a) {
+      a = a % 360;
+      if (a < 0) a += 360;
+      return a;
+    }
+
+    function render() {
+      var centerIdx = -1, bestDiff = 999;
+      for (var i = 0; i < n; i++) {
+        var el = photos[i];
+        var theta = baseAng[i] + rotation;
+        var px = cx + R * Math.cos(rad(theta));
+        var py = cy + R * Math.sin(rad(theta));
+        // 法向偏移（沿半径，制造错落；重复副本循环使用偏移表）
+        var nx = Math.cos(rad(theta));
+        var ny = Math.sin(rad(theta));
+        var off = OFF[i % basePhotos.length] || 0;
+        px += nx * off;
+        py += ny * off;
+
+        var size = SIZES[el.getAttribute('data-size') || 'm'] || SIZES.m;
+        var rot = parseFloat(el.getAttribute('data-rot') || '0');
+        el.style.left = (px - size.w / 2) + 'px';
+        el.style.top = (py - size.h / 2) + 'px';
+        el.style.setProperty('--pw', size.w + 'px');
+        el.style.setProperty('--ph', size.h + 'px');
+        el.style.setProperty('--rot', rot + 'deg');
+        // 记录最接近正上方（270°，弧线最高点）的照片
+        var na = norm360(theta);
+        var diff = na - 270;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        if (Math.abs(diff) < Math.abs(bestDiff)) {
+          bestDiff = diff;
+          centerIdx = i;
+        }
+      }
+      // 正中间的照片自动放大
+      for (var j = 0; j < n; j++) {
+        photos[j].classList.toggle('is-center', j === centerIdx);
+      }
+    }
+
+    // 齿轮吸附：切换照片 left/top 的过渡（拖拽时无过渡，吸附时弹性过渡）
+    function setSnapTransition(on) {
+      var tr = on
+        ? 'left 0.42s cubic-bezier(0.22, 1.2, 0.36, 1), top 0.42s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.6s ease, scale 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+        : '';
+      for (var i = 0; i < n; i++) photos[i].style.transition = tr;
+    }
+
+    // 松手后：让最接近正上方（270°）的照片吸附到正中间，形成齿轮卡位
+    function snapToCenter() {
+      var best = 0, bestDiff = 999;
+      for (var i = 0; i < n; i++) {
+        var na = norm360(baseAng[i] + rotation);
+        var diff = na - 270;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        if (Math.abs(diff) < Math.abs(bestDiff)) {
+          bestDiff = diff;
+          best = i;
+        }
+      }
+      rotation += bestDiff;
+      setSnapTransition(true);
+      render();
+      var t = setTimeout(function () { setSnapTransition(false); }, 450);
+    }
+
+    // 拖拽旋转（循环，首尾相连）
+    var dragging = false, startX = 0;
+    function onDown(x) {
+      dragging = true;
+      startX = x;
+      fp.classList.add('is-dragging');
+      setSnapTransition(false); // 拖拽时无过渡，流畅跟随
+    }
+    function onMove(x) {
+      if (!dragging) return;
+      var dx = x - startX;
+      startX = x;
+      rotation += dx / R * (180 / Math.PI);
+      render();
+    }
+    function onUp() {
+      dragging = false;
+      fp.classList.remove('is-dragging');
+      snapToCenter(); // 松手吸附：齿轮卡位
+    }
+
+    fp.addEventListener('mousedown', function (e) {
+      if (e.target.closest('a')) return;
+      onDown(e.clientX);
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (dragging) onMove(e.clientX);
+    });
+    window.addEventListener('mouseup', onUp);
+    fp.addEventListener('touchstart', function (e) {
+      onDown(e.touches[0].clientX);
+    }, { passive: true });
+    fp.addEventListener('touchmove', function (e) {
+      if (!dragging) return;
+      onMove(e.touches[0].clientX);
+      e.preventDefault();
+    }, { passive: false });
+    fp.addEventListener('touchend', onUp);
+    fp.addEventListener('touchcancel', onUp);
+
+    // 滚轮：鼠标在圆盘（圆弧）区域内（含照片、文字区、中央空白）时旋转圆盘；
+    // 在圆盘外则让页面正常上下滚动
+    var wheelTimer = null;
+    fp.addEventListener('wheel', function (e) {
+      // 判断鼠标是否落在圆盘（以弧心为圆心、弧半径为半径的圆）内部
+      var fpRect = fp.getBoundingClientRect();
+      var circleCx = fpRect.left + window.innerWidth * 0.50;   // 弧心 x（视口）
+      var circleCy = fpRect.top + 220 + Math.min(window.innerWidth * 0.34, 560); // 弧心 y（视口）
+      var circleR = Math.min(window.innerWidth * 0.34, 560);   // 弧半径
+      var dx = e.clientX - circleCx;
+      var dy = e.clientY - circleCy;
+      var inCircle = (dx * dx + dy * dy) <= (circleR + 24) * (circleR + 24);
+      if (!inCircle) return; // 圆盘外：交给页面滚动
+      e.preventDefault();
+      rotation += e.deltaY / R * (180 / Math.PI) * 0.6;
+      render();
+      // 滚轮停止后吸附
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(function () {
+        if (!dragging) snapToCenter();
+      }, 220);
+    }, { passive: false });
+
+    // 入场动画：照片左→中→右依次出现，中央标题最后
+    var played = false;
+    function playOnce() {
+      if (played) return;
+      var r = fp.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      played = true;
+      photos.forEach(function (el, idx) {
+        el.style.transitionDelay = (120 + idx * 90) + 'ms';
+        el.classList.add('is-in');
+      });
+      var hint = fp.querySelector('.footprint__hint');
+      if (hint) {
+        hint.style.transitionDelay = (n * 90 + 500) + 'ms';
+        hint.classList.add('is-in');
+      }
+      center.style.transitionDelay = (n * 90 + 600) + 'ms';
+      center.classList.add('is-in');
+    }
+
+    layout();
+    render();
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) playOnce(); });
+    }, { threshold: 0.1 });
+    io.observe(fp);
+    setTimeout(playOnce, 300);
+
+    window.addEventListener('resize', function () { layout(); render(); });
+  })();
+  </script>
+</body>
+</html>

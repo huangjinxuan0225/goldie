@@ -1,0 +1,40 @@
+<!-- 公共导航（由 layout.js 注入到每个页面） -->
+<!-- 自定义光标（详情页也使用，结构与首页一致） -->
+<div class="cursor" id="cursor">
+  <svg class="cursor__trail" aria-hidden="true">
+    <path class="cursor__polyline" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  </svg>
+  <span class="cursor__circle"></span>
+</div>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a href="index.html" class="nav__logo" data-mouse-reveal="Goldie.Huang" data-circle-size="10">Goldie.Huang</a>
+    <div class="nav__right">
+      <button class="lang-toggle" id="langToggle" aria-label="切换语言">
+        <span class="lang-item" data-lang="zh">中</span>
+        <span class="lang-sep">/</span>
+        <span class="lang-item" data-lang="en">EN</span>
+      </button>
+      <span class="nav__menu-text">MENU</span>
+      <button class="nav__toggle" aria-label="菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 全屏菜单 -->
+<div class="menu" id="menu">
+  <nav>
+    <ul class="menu__links">
+      <li><a href="index.html" data-i18n="navHome">首页</a></li>
+      <li><a href="about.html" data-i18n="navAbout">关于我</a></li>
+      <li><a href="insight.html" data-i18n="navInsight">洞察</a></li>
+      <li><a href="communication.html" data-i18n="navExpression">表达</a></li>
+      <li><a href="creativity.html" data-i18n="navCreativity">创造</a></li>
+      <li><a href="contact.html" data-i18n="navContact">联系</a></li>
+    </ul>
+  </nav>
+  <div class="menu__footer">© 2026 Goldie.Huang</div>
+</div>
